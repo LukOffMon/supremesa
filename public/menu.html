@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menú · Supremesa</title>
+<meta name="theme-color" content="#0d1321">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0d1321);--card:light-dark(#fff,#161e30);--line:light-dark(#e7e2d7,#263149);--ink:light-dark(#1b1a17,#eef1f8);--mut:light-dark(#6b665c,#93a0bc);--ac:#f5b301;--ac-ink:#1a1300;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(160deg,#1c2540,#0d1321);color:#fff}
+header h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.4px}header p{margin:6px 0 0;color:#c9d2e6}
+.quick{display:flex;gap:8px;margin-top:14px}.quick button{flex:1;min-height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit;font-weight:600}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav a{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:var(--card)}
+main{padding:6px 14px;max-width:760px;margin:auto}
+h2{font-size:20px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;color:inherit;font:inherit}
+.item b{display:block}.item .pr{font-weight:700;white-space:nowrap}.item small{color:var(--mut)}.item .promo{color:var(--ok);font-weight:600}
+.item[disabled]{opacity:.5}.add{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;font-size:22px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:none;z-index:5}
+.bar.show{display:block}.bar button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ac);color:var(--ac-ink);font:inherit;font-weight:700;font-size:17px}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:9}.sheet.show{display:flex}
+.panel{background:var(--card);width:100%;max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.panel h3{margin:0 0 4px;font-size:22px}.opt{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:6px 0}
+fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:center}.qty{display:flex;align-items:center;gap:14px;margin:14px 0}.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.primary{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ac);color:var(--ac-ink);font:inherit;font-weight:700;font-size:17px;margin-top:10px}
+.ghost{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;margin-top:8px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.line small{display:block;color:var(--mut)}
+.msg{padding:40px 20px;text-align:center}.msg b{display:block;font-size:22px;margin-bottom:6px}
+.toast{position:fixed;left:14px;right:14px;top:14px;background:#14532d;color:#fff;padding:14px;border-radius:12px;z-index:20;display:none}.toast.err{background:#7f1d1d}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .16s ease-out}@keyframes up{from{transform:translateY(30px)}}}
+</style>
+</head>
+<body>
+<header><h1 id="biz">Menú</h1><p id="tbl">Cargando…</p>
+  <div class="quick"><button id="call">Llamar al mesero</button><button id="bill">Pedir la cuenta</button></div></header>
+<nav id="cats"></nav>
+<main id="menu"><div class="msg">Cargando menú…</div></main>
+<div class="bar" id="bar"><button id="cartbtn">Ver mi pedido</button></div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<script src="js/menu.js"></script>
+</body>
+</html>

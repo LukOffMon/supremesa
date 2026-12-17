@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instalación Supremesa</title>
+<meta name="claude:search" content="Guía de instalación de Supremesa con cinco escenarios de restaurante: una sola PC, PC con celulares en el wifi del local, todo en la nube, solo celulares y tabletas, y varias sucursales. Incluye un selector de tres preguntas que recomienda el escenario, lo que el desarrollador crea una sola vez (hosting gratuito y proyecto de Supabase), costos y un caso de prueba con una taquería. Página de pasos numerados con bandas de color; también llamada manual de instalación o puesta en marcha del punto de venta.">
+<meta name="description" content="Cómo instalar Supremesa en cinco escenarios: una sola PC, PC y celulares en wifi, nube, solo celulares y varias sucursales. Sin costo de servidor.">
+<link rel="icon" href="app/icons/icon.svg">
+<link rel="stylesheet" href="sitio.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="app/icons/icon.svg" alt="" width="34" height="34">Supremesa</a>
+  <nav aria-label="Secciones del sitio"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="instalacion.html" aria-current="page">Instalación</a><a class="cta" href="app/">Probar la demo</a></nav>
+</div></header>
+
+<main>
+<section class="band hero page"><div class="wrap">
+  <h1>Instalación: cinco escenarios, ninguno con costo de servidor</h1>
+  <p class="lead">Contesta tres preguntas y te decimos qué escenario usar. Abajo están los pasos de cada uno y lo que se crea una sola vez para atender a todos los restaurantes.</p>
+  <div class="quiz" id="quiz">
+    <fieldset><legend>¿Cuántos equipos van a usarlo?</legend>
+      <label><input type="radio" name="q1" id="q1a" value="uno" checked> Uno solo</label>
+      <label><input type="radio" name="q1" id="q1b" value="varios"> Caja, meseros y cocina</label>
+      <label><input type="radio" name="q1" id="q1c" value="sucursales"> Varias sucursales</label></fieldset>
+    <fieldset><legend>¿Hay una PC que pueda quedar encendida en el local?</legend>
+      <label><input type="radio" name="q2" id="q2a" value="si" checked> Sí</label>
+      <label><input type="radio" name="q2" id="q2b" value="no"> No, solo celulares o tabletas</label></fieldset>
+    <fieldset><legend>¿El internet del local es estable?</legend>
+      <label><input type="radio" name="q3" id="q3a" value="si" checked> Sí</label>
+      <label><input type="radio" name="q3" id="q3b" value="no"> Se cae seguido o no hay</label></fieldset>
+  </div>
+  <p class="answer" id="answer" aria-live="polite"></p>
+  <nav class="scroll" aria-label="Contenido"><a href="#una-vez">Lo que creas una vez</a><a href="#e1">1 · Una PC</a><a href="#e2">2 · PC + celulares en wifi</a><a href="#e3">3 · Nube</a><a href="#e4">4 · Solo celulares</a><a href="#e5">5 · Sucursales</a><a href="#milpas">Caso: Las Milpas</a></nav>
+</div></section>
+
+<section class="band maiz" id="una-vez"><div class="wrap split">
+  <div>
+    <h2>Lo que creas tú una sola vez (desarrollador)</h2>
+    <p>Con esto atiendes a todos tus clientes sin pagar servidores. Cada restaurante usa sus equipos y su propia nube gratuita, o un lugar en la tuya.</p>
+    <ol class="steps">
+      <li><b>Publicar la app gratis</b>Sube la carpeta <code>web/</code> a GitHub Pages o Cloudflare Pages. Queda en una dirección https, por ejemplo <code>https://tu-usuario.github.io/supremesa/</code>, con la app en <code>/app/</code>. Se genera con <code>node construir-web.js</code>.</li>
+      <li><b>Crear la nube (Supabase, plan gratis)</b>Nuevo proyecto → SQL Editor → pega <code>supabase/supremesa.sql</code> → Run. Al final muestra el <b>código de alta</b>: guárdalo, solo con él se crean restaurantes.</li>
+      <li><b>Copiar dos datos del proyecto</b>Project Settings → API: <b>Project URL</b> y la <b>publishable key</b> (<code>sb_publishable_…</code>). Es pública por diseño: las tablas están cerradas y todo pasa por funciones con token de equipo.</li>
+      <li><b>Opcional: <code>nube.json</code></b>Ponlo junto a la app con <code>{"url": "…", "key": "…"}</code>. Así los equipos nuevos solo escriben el código de 8 letras.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>¿Una nube para todos o una por cliente?</h3>
+    <div class="tw"><table class="stack">
+      <thead><tr><th></th><th>Una nube tuya para varios</th><th>Una nube por cliente</th></tr></thead>
+      <tbody>
+        <tr><td>Quién crea la cuenta</td><td>Tú</td><td>El cliente, con su correo (tú lo guías)</td></tr>
+        <tr><td>Dueño de los datos</td><td>Tú los resguardas</td><td>El cliente</td></tr>
+        <tr><td>Capacidad gratis</td><td>500 MB compartidos entre todos</td><td>500 MB por cliente</td></tr>
+        <tr><td>Proyectos gratis</td><td>2 por cuenta</td><td>2 por cuenta del cliente</td></tr>
+        <tr><td>Recomendado para</td><td>Pruebas y clientes pequeños</td><td>Clientes que ya operan diario</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted small" style="margin-top:12px">Un proyecto gratuito de Supabase se pausa tras 7 días sin uso; un restaurante que abre diario no llega a eso, y si pasa, se reactiva desde el panel sin perder datos. El plan gratuito no incluye respaldos automáticos: descarga el respaldo de Supremesa cada semana.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap" id="escenarios"></div></section>
+
+<section class="band deep" id="milpas"><div class="wrap">
+  <h2>Caso de prueba: Las Milpas, Jesús María, Ags.</h2>
+  <p class="muted">Prospecto. Se armó su menú público (tacos, arrachera, birria y menudo, gorditas, bebidas y postres) dentro de Supremesa y se probó el escenario 3 de punta a punta contra una nube real de Supabase. Recetas, existencias, mesas y personal son de ejemplo.</p>
+  <div class="split" style="margin-top:20px">
+    <div>
+      <h3>Lo que sabemos del negocio</h3>
+      <ul class="check">
+        <li>Una sucursal, abre todos los días</li>
+        <li>Toma pedidos a domicilio por WhatsApp y teléfono</li>
+        <li>Acepta efectivo y tarjetas</li>
+        <li>Platillos con opciones: carne, de comal o frita, guisado, con queso</li>
+        <li>Menudo solo domingo: se apaga entre semana con «Disponibles = 0»</li>
+      </ul>
+      <h3 style="margin-top:24px">Recomendación: escenario 3 (nube)</h3>
+      <p>Sin PC que dejar encendida, el dueño ve la venta desde su celular, los meseros usan sus propios teléfonos y el menú QR reemplaza buena parte de las llamadas para pedir. WhatsApp y Teléfono quedan como canales de venta con su propio reporte. Si el internet del local falla seguido, cambiar al escenario 2 con la PC de caja.</p>
+      <p><a class="btn pri" href="app/demos/las-milpas.json" download>Descargar su menú para la demo</a></p>
+      <p class="muted small">En la demo: entra con 1234 → Configuración → Restaurar respaldo → elige el archivo.</p>
+    </div>
+    <div>
+      <h3>Resultado de la prueba (17 dic 2026)</h3>
+      <div class="bars">
+        <div class="bar"><b>Mesa → cocina</b><i style="width:30%"></i><span>1.1–2.4 s</span></div>
+        <div class="bar"><b>Productos cargados</b><i style="width:100%"></i><span>44</span></div>
+        <div class="bar"><b>Equipos vinculados</b><i style="width:45%"></i><span>3 + cliente QR</span></div>
+        <div class="bar"><b>Casos de prueba</b><i style="width:100%"></i><span>22 de 22</span></div>
+      </div>
+      <ul class="check" style="margin-top:16px">
+        <li>PC de caja crea el restaurante; celular entra por QR, tableta de cocina por código</li>
+        <li>Dos ventas al mismo tiempo en equipos distintos: folios sin repetir, inventario exacto</li>
+        <li>Pedido desde el menú QR de la mesa 5 llega al mesero</li>
+        <li>Celular sin internet y recargado conserva su cambio y lo manda al volver</li>
+        <li>Equipo desvinculado deja de sincronizar al momento</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">Para que Las Milpas lo use mañana</h3>
+  <ol class="steps">
+    <li><b>Tú: app publicada y nube creada</b>Los cuatro pasos de arriba (una vez).</li>
+    <li><b>Tú, en su PC o tableta de caja: crear el restaurante</b>Abre la app → Conectar este equipo → Crear restaurante en la nube → nombre «Las Milpas», código de alta. Restaura antes su menú de ejemplo y ajústalo con ellos.</li>
+    <li><b>Con el dueño: usuarios reales</b>Un PIN por persona en Usuarios; cambia los PINs de demostración.</li>
+    <li><b>Vincular equipos</b>Configuración → Vincular otro equipo → cada mesero escanea con su celular y lo instala como app; igual la tableta de cocina.</li>
+    <li><b>Imprimir QR de mesas</b>Configuración → Menú QR → imprimir y enmicar.</li>
+    <li><b>Turno de práctica y arranque</b>La guía de <a href="capacitacion.html">capacitación</a>, con corte Z en $0.00.</li>
+  </ol>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>Equipo recomendado</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Equipo</th><th>Para qué</th><th>¿Obligatorio?</th></tr></thead>
+    <tbody>
+      <tr><td>PC, laptop o tableta de caja</td><td>Cobro, cortes, administración</td><td>Sí (puede ser una tableta)</td></tr>
+      <tr><td>Celulares de meseros</td><td>Tomar órdenes en la mesa</td><td>No; pueden ser los suyos</td></tr>
+      <tr><td>Tableta o monitor en cocina</td><td>Ver comandas sin papel</td><td>No; se puede imprimir comanda</td></tr>
+      <tr><td>Impresora térmica de 80 mm</td><td>Tickets y comandas</td><td>No; el ticket puede ser digital</td></tr>
+      <tr><td>Navegador Chrome o Edge (o Safari en iPhone)</td><td>Correr e instalar la app</td><td>Sí</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small" style="margin-top:12px">La impresión usa el diálogo del sistema (ticket de 80 mm). No hay impresión directa por Bluetooth ni a impresoras de red sin diálogo.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <div><b style="color:#f4efe6">Supremesa</b> · guía de instalación</div>
+  <div class="row"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="app/">Demo</a></div>
+</div></footer>
+
+<script>
+{
+  const E = [
+    { id: 'e1', t: 'Una sola PC o tableta en el mostrador', para: 'Cafetería, fonda o taquería donde una persona toma la orden y cobra.', tags: ['Sin internet', '$0', '10 minutos'],
+      need: ['Una PC, laptop o tableta', 'Chrome, Edge o Safari'],
+      steps: ['Abre la dirección de la app (o el archivo <code>public/index.html</code> con doble clic).', 'Instálala: ícono de instalar en la barra de Chrome o Edge; en iPhone, Compartir → Agregar a inicio.', 'Entra con 1234 y configura negocio, menú, mesas y usuarios.', 'Descarga un respaldo cada semana desde Configuración.'],
+      lim: 'Los datos viven en ese equipo y navegador. Si después suman celulares, se conecta a la nube y se suben sus datos tal cual.' },
+    { id: 'e2', t: 'PC de caja + celulares de meseros + cocina, en el wifi del local', para: 'Restaurante con salón y meseros, con internet inestable o sin internet.', tags: ['No depende de internet', '$0', '30 minutos'],
+      need: ['PC con Windows, Mac o Linux que quede encendida', 'Node.js 18 o superior (gratis)', 'Router wifi; mejor con IP fija para la PC'],
+      steps: ['Instala Node.js desde nodejs.org.', 'Copia la carpeta de Supremesa a la PC.', 'Windows: doble clic en <code>iniciar-windows.bat</code>. Mac o Linux: <code>./iniciar.sh</code>.', 'La ventana muestra una dirección como <code>http://192.168.1.20:3000</code>: ábrela en cada celular conectado al mismo wifi e instálala como app.', 'En el router, reserva esa IP para la PC para que no cambie.', 'Para el menú QR: Configuración → Menú QR (los clientes deben estar en el wifi del local).'],
+      lim: 'La PC debe estar encendida. Fuera del local no se ve nada, salvo que se use un túnel como Cloudflare Tunnel (gratuito) con <code>SUPREMESA_CLAVE</code>. Respaldo diario automático en <code>data/respaldos</code>.' },
+    { id: 'e3', t: 'Todo en la nube: caja, meseros, cocina, dueño desde casa y menú QR', para: 'Restaurante con internet que no quiere depender de una PC encendida, o cuyo dueño quiere ver la venta desde fuera.', tags: ['Recomendado', 'Internet', '$0 con Supabase gratis', '20 minutos'],
+      need: ['La app publicada en https', 'Un proyecto de Supabase con el script instalado', 'Cualquier equipo con navegador'],
+      steps: ['En el equipo de caja: Conectar este equipo → Crear restaurante en la nube → nombre, código de alta, Project URL y publishable key.', 'Configuración → Vincular otro equipo: muestra un QR y un código de 8 letras (un uso, 15 minutos).', 'En cada celular o tableta: escanear el QR y ponerle nombre («Celular de Ana», «Tableta cocina»). Queda instalado y sincronizado.', 'Crear un usuario y PIN por persona.', 'Configuración → Menú QR → imprimir los códigos de las mesas.'],
+      lim: 'Sin internet cada equipo sigue trabajando y guarda; al volver se pone al día solo. Mientras no hay internet, los equipos no se ven entre sí (la comanda no llega a cocina): tengan un celular para compartir datos como respaldo.' },
+    { id: 'e4', t: 'Sin PC: solo celulares y tabletas', para: 'Puesto, food truck, barra móvil o eventos y banquetes.', tags: ['Sin PC', '$0', '15 minutos'],
+      need: ['Una tableta o celular como caja', 'Celulares adicionales si hay más personas'],
+      steps: ['Un solo equipo: escenario 1 en la tableta, nada más.', 'Varios equipos: escenario 3, creando el restaurante desde la tableta de caja.', 'Para eventos: un «restaurante» por evento o por temporada en la misma nube, y al terminar Configuración → Desconectar.', 'Ticket digital o impresora térmica desde el diálogo de impresión del sistema.'],
+      lim: 'En celulares la impresión depende del diálogo del sistema; Bluetooth directo no está soportado.' },
+    { id: 'e5', t: 'Varias sucursales', para: 'Cadenas pequeñas o un dueño con dos o más locales.', tags: ['Internet', '$0 hasta llenar 500 MB', '20 minutos por sucursal'],
+      need: ['Un proyecto de Supabase (el mismo para todas o uno por sucursal)', 'Escenario 3 en cada sucursal'],
+      steps: ['Crea un restaurante por sucursal con el mismo código de alta («Las Milpas Centro», «Las Milpas Norte»). Cada una tiene sus equipos, folios, inventario y cortes.', 'En el celular del dueño: Configuración → Agregar otra sucursal, con un código de vinculación de cada una.', 'El dueño cambia de sucursal con un botón; cada una guarda sus datos aparte en el equipo.', 'Para copiar el menú a una sucursal nueva: Descargar respaldo en una y Restaurar respaldo en la otra antes de crearla en la nube.'],
+      lim: 'No hay reporte consolidado de todas las sucursales en una sola pantalla: se revisa sucursal por sucursal. Si la base pasa de 500 MB, se divide en proyectos o se sube a Supabase Pro (US$25 al mes).' },
+  ];
+  document.getElementById('escenarios').innerHTML = '<h2>Los cinco escenarios</h2>' + E.map((e, k) => `
+    <article class="sc" id="${e.id}">
+      <header><div class="num">${k + 1}</div><div><h3 style="font-size:clamp(22px,2.4vw,28px)">${e.t}</h3><p class="muted" style="margin:0">${e.para}</p><div class="tags">${e.tags.map((t, i) => `<span class="tag${t === 'Recomendado' ? ' hot' : ''}">${t}</span>`).join('')}</div></div></header>
+      <div class="cols">
+        <div><h3>Qué se necesita</h3><ul class="check">${e.need.map((n) => `<li>${n}</li>`).join('')}</ul><div class="note"><b>Límites:</b> ${e.lim}</div></div>
+        <div><h3>Pasos</h3><ol class="steps">${e.steps.map((s) => `<li>${s}</li>`).join('')}</ol></div>
+      </div>
+    </article>`).join('');
+
+  const names = { e1: 'Escenario 1: una sola PC o tableta', e2: 'Escenario 2: PC de caja con celulares en el wifi del local', e3: 'Escenario 3: todo en la nube', e4: 'Escenario 4: solo celulares y tabletas', e5: 'Escenario 5: varias sucursales' };
+  const pick = () => {
+    const v = (n) => document.querySelector(`input[name=${n}]:checked`).value;
+    const [a, b, c] = [v('q1'), v('q2'), v('q3')];
+    let id = 'e1', why = 'Un equipo guarda todo y funciona sin internet.';
+    if (a === 'sucursales') { id = 'e5'; why = c === 'no' ? 'Cada sucursal en la nube; donde el internet falle, esa sucursal puede usar el escenario 2.' : 'Un restaurante por sucursal en la misma nube.'; }
+    else if (a === 'varios' && b === 'si' && c === 'no') { id = 'e2'; why = 'La PC comparte todo por wifi y no depende de internet.'; }
+    else if (a === 'varios' && b === 'no') { id = c === 'no' ? 'e4' : 'e3'; why = c === 'no' ? 'Sin PC ni internet estable: una tableta como caja en modo de un equipo, o nube con datos móviles.' : 'Nube: no necesita PC encendida y el dueño ve todo desde fuera.'; }
+    else if (a === 'varios') { id = 'e3'; why = 'Con internet estable, la nube evita depender de la PC; el escenario 2 también sirve.'; }
+    else if (b === 'no') { id = 'e4'; why = 'Una tableta o celular como caja.'; }
+    document.getElementById('answer').innerHTML = `Te conviene el <b>${names[id]}</b>. ${why} <a href="#${id}" style="color:#f4efe6">Ver pasos</a>`;
+    document.querySelectorAll('.sc').forEach((s) => s.classList.toggle('on', s.id === id));
+  };
+  document.getElementById('quiz').addEventListener('change', pick);
+  pick();
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
