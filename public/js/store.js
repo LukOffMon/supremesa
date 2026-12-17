@@ -130,6 +130,7 @@ function migrate(db) {
   const fresh = seedData();
   for (const k of Object.keys(fresh)) if (db[k] === undefined) db[k] = k === 'promotions' || k === 'suppliers' ? fresh[k] : (Array.isArray(fresh[k]) ? [] : fresh[k]);
   db.config = { ...fresh.config, ...db.config };
+  if (!Array.isArray(db.config.quickNotes)) db.config.quickNotes = ['Sin cebolla', 'Sin chile', 'Poca salsa', 'Bien dorada', 'Para llevar', 'Aparte'];
   db.categories.forEach((c) => { if (c.course === undefined) c.course = fresh.categories.find((x) => x.id === c.id)?.course ?? (c.station === 'barra' ? 0 : 2); });
   db.products.forEach((p) => { if (p.limit === undefined) p.limit = null; });
   db.customers.forEach((c) => { c.points = c.points || 0; c.credit = c.credit || 0; c.creditLimit = c.creditLimit || 0; c.visits = c.visits || 0; c.spent = c.spent || 0; });
@@ -230,6 +231,10 @@ const Store = {
   byId(coll, id) { return this.db[coll].find((x) => x.id === id); },
   nextFolio() { this.db.counters.folio += 1; return this.db.counters.folio; },
 };
+
+/* Nombre de un modificador para mostrar: «2× Papas». */
+const modName = (m) => QrCore.modName(m);
+const modsText = (mods, withPrice = false) => (mods || []).map((m) => modName(m) + (withPrice && m.price ? ` +${money(m.price)}` : '')).join(', ');
 
 /* ---------- Cálculos ---------- */
 const Calc = {

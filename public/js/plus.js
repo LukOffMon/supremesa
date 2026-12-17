@@ -29,7 +29,7 @@ const Icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" ar
 /* ---------- Apariencia (por equipo) ---------- */
 const Theme = {
   accents: { ambar: ['#f5b301', '#1a1300'], esmeralda: ['#10b981', '#022c1e'], azul: ['#3b82f6', '#ffffff'], coral: ['#f43f5e', '#ffffff'], violeta: ['#8b5cf6', '#ffffff'], cobre: ['#e07a3f', '#1f0e03'] },
-  get() { try { return { mode: 'dark', accent: 'ambar', size: 'normal', phone: 'split', ...JSON.parse(localStorage.getItem('supremesa.ui') || '{}') }; } catch { return { mode: 'dark', accent: 'ambar', size: 'normal', phone: 'split' }; } },
+  get() { const d = { mode: 'dark', accent: 'ambar', size: 'normal', phone: 'split', grid: 'compacta' }; try { return { ...d, ...JSON.parse(localStorage.getItem('supremesa.ui') || '{}') }; } catch { return d; } },
   set(patch) { const v = { ...Theme.get(), ...patch }; try { localStorage.setItem('supremesa.ui', JSON.stringify(v)); } catch { /* sin almacenamiento */ } Theme.apply(); },
   apply() {
     const v = Theme.get(), r = document.documentElement;
@@ -38,6 +38,7 @@ const Theme = {
     const [a, ink] = Theme.accents[v.accent] || Theme.accents.ambar;
     r.style.setProperty('--accent', a); r.style.setProperty('--accent-ink', ink);
     r.classList.toggle('big', v.size === 'grande');
+    r.dataset.grid = v.grid;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0d1321' : '#f5f6fa');
   },
   dialog() {
@@ -47,7 +48,8 @@ const Theme = {
       <div class="fld">Tema<div class="row gap">${opt('mode', 'dark', 'Oscuro')}${opt('mode', 'light', 'Claro')}${opt('mode', 'auto', 'Automático')}</div></div>
       <div class="fld">Color de acento<div class="row gap">${Object.entries(Theme.accents).map(([k, [c]]) => `<button class="swatch ${v.accent === k ? 'on' : ''}" data-k="accent" data-v="${k}" style="--c:${c}" title="${k}" aria-label="${k}"></button>`).join('')}</div></div>
       <div class="fld">Tamaño<div class="row gap">${opt('size', 'normal', 'Normal')}${opt('size', 'grande', 'Grande (táctil)')}</div></div>
-      <div class="fld">Comanda en el celular<div class="row gap">${opt('phone', 'split', 'Pantalla dividida')}${opt('phone', 'tabs', 'Pestañas')}</div><small class="muted">Dividida: la cuenta y el menú a la vez, cada uno se desplaza por su lado.</small></div>` });
+      <div class="fld">Comanda en el celular<div class="row gap">${opt('phone', 'split', 'Pantalla dividida')}${opt('phone', 'tabs', 'Pestañas')}</div><small class="muted">Dividida: la cuenta y el menú a la vez, cada uno se desplaza por su lado.</small></div>
+      <div class="fld">Botones del menú<div class="row gap">${opt('grid', 'compacta', 'Compactos (más a la vista)')}${opt('grid', 'normal', 'Normales')}${opt('grid', 'grande', 'Grandes')}</div></div>` });
     $$('[data-k]', m.el).forEach((b) => b.addEventListener('click', () => { Theme.set({ [b.dataset.k]: b.dataset.v }); m.close(); Theme.dialog(); if (typeof App !== 'undefined' && App.user) App.render(); }));
   },
 };
@@ -384,7 +386,7 @@ const Plus = {
     const kind = { pedido: 'Pedido desde la mesa', mesero: 'Llama al mesero', cuenta: 'Pide la cuenta' };
     return `<div class="alerts">
       ${reqs.map((r) => `<div class="alert ${r.kind}">${Icon('campana')}<div><b>Mesa ${esc(Store.byId('tables', r.tableId)?.name || '?')} · ${kind[r.kind]}</b><small>${minutesSince(r.at)} min${r.name ? ' · ' + esc(r.name) : ''}</small>
-        ${r.items?.length ? `<small>${r.items.map((i) => `${i.qty}× ${esc(i.name)}${i.mods?.length ? ` (${i.mods.map((m) => esc(m.name)).join(', ')})` : ''}`).join(' · ')}</small>` : ''}</div>
+        ${r.items?.length ? `<small>${r.items.map((i) => `${i.qty}× ${esc(i.name)}${i.mods?.length ? ` (${i.mods.map((m) => esc(modName(m))).join(', ')})` : ''}`).join(' · ')}</small>` : ''}</div>
         <div class="row gap">${r.kind === 'pedido' ? `<button class="btn sm success" data-qa="${r.id}">Aceptar y enviar</button><button class="btn sm danger" data-qx="${r.id}">Rechazar</button>` : `<button class="btn sm success" data-qd="${r.id}">Atendido</button>`}</div></div>`).join('')}
       ${up.length ? `<div class="alert info">${Icon('reservas')}<div><b>Próximas reservaciones</b><small>${up.map((r) => `${esc(r.time)} ${esc(r.name)} (${r.people})${r.tableId ? ' → ' + esc(Store.byId('tables', r.tableId)?.name || '') : ''}`).join(' · ')}</small></div><button class="btn sm" data-go="reservas">Ver</button></div>` : ''}
       ${wait.length ? `<div class="alert info">${Icon('reloj')}<div><b>${wait.length} grupo(s) en lista de espera</b><small>${wait.map((w) => `${esc(w.name)} (${w.people}) · ${minutesSince(w.at)} min`).join(' · ')}</small></div><button class="btn sm" data-go="reservas">Sentar</button></div>` : ''}

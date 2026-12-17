@@ -29,7 +29,7 @@ db.modGroups = [
   { id: 'm_queso4', name: 'Con queso', min: 0, max: 1, options: opts(['Con queso'], 4) },
   { id: 'm_queso3', name: 'Con queso', min: 0, max: 1, options: opts(['Con queso'], 3) },
   { id: 'm_coccion', name: 'Preparación', min: 1, max: 1, options: opts(['De comal', 'Frita']) },
-  { id: 'm_guisado', name: 'Guisado', min: 1, max: 1, options: opts(['Chicharrón prensado verde', 'Chicharrón prensado rojo', 'Frijoles', 'Arroz', 'Trocito', 'Buche', 'Chicharrón duro', 'Nopales', 'Queso', 'Huevo', 'Deshebrada', 'Papas', 'Rajas']) },
+  { id: 'm_guisado', name: 'Guisado', min: 1, max: 1, repeat: true, options: opts(['Chicharrón prensado verde', 'Chicharrón prensado rojo', 'Frijoles', 'Arroz', 'Trocito', 'Buche', 'Chicharrón duro', 'Nopales', 'Queso', 'Huevo', 'Deshebrada', 'Papas', 'Rajas']) },
   { id: 'm_guisado3', name: 'Tres guisados', min: 3, max: 3, options: opts(['Chicharrón prensado verde', 'Chicharrón prensado rojo', 'Frijoles', 'Arroz', 'Trocito', 'Buche', 'Chicharrón duro', 'Nopales', 'Deshebrada', 'Papas', 'Rajas']) },
   { id: 'm_agua', name: 'Sabor', min: 1, max: 1, options: opts(['Limón', 'Jamaica', 'Rompope', 'Horchata', 'Taro']) },
   { id: 'm_salsa', name: 'Salsa', min: 0, max: 1, options: opts(['Verde', 'Roja', 'Sin salsa']) },
@@ -67,7 +67,7 @@ db.products = [
   P('p_meng', 'Menudo grande (domingo)', 'c_bir', 120, [], [{ insumoId: 'i_men', qty: 0.7 }]),
   P('p_gor', 'Gordita', 'c_gor', 28, ['m_coccion', 'm_guisado', 'm_queso4'], [{ insumoId: 'i_masa', qty: 0.09 }]),
   P('p_gorc', 'Gordita con carne', 'c_gor', 35, ['m_coccion', 'm_carne', 'm_queso3'], [{ insumoId: 'i_masa', qty: 0.09 }, { insumoId: 'i_carne', qty: 0.05 }]),
-  P('p_ques', 'Quesadilla', 'c_gor', 38, ['m_coccion', 'm_guisado'], [{ insumoId: 'i_masa', qty: 0.12 }, { insumoId: 'i_ques', qty: 0.04 }]),
+  P('p_ques', 'Quesadilla', 'c_gor', 38, ['m_coccion', 'm_guisado', 'm_carne'], [{ insumoId: 'i_masa', qty: 0.12 }, { insumoId: 'i_ques', qty: 0.04 }]),
   P('p_quesc', 'Quesadilla con carne', 'c_gor', 48, ['m_coccion', 'm_carne'], [{ insumoId: 'i_masa', qty: 0.12 }, { insumoId: 'i_ques', qty: 0.04 }, { insumoId: 'i_carne', qty: 0.06 }]),
   P('p_ttg', 'Taco torteado de guisado', 'c_gor', 25, ['m_guisado'], [{ insumoId: 'i_masa', qty: 0.07 }]),
   P('p_ttc', 'Taco torteado de carne', 'c_gor', 48, ['m_carne'], [{ insumoId: 'i_masa', qty: 0.07 }, { insumoId: 'i_carne', qty: 0.06 }]),
@@ -96,6 +96,14 @@ db.products = [
   P('p_churro', 'Churro de azúcar', 'c_pos', 10),
   P('p_churrr', 'Churro relleno', 'c_pos', 12),
 ];
+
+// Reglas por platillo: la misma lista de guisados sirve para todos, pero la quesadilla admite
+// combinar hasta 3 guisados y sumar carne (+$10 c/u, como la diferencia con la quesadilla con carne).
+// Precios de ejemplo: se confirman con el negocio.
+const byId = (id) => db.products.find((p) => p.id === id);
+byId('p_ques').modCfg = { m_guisado: { min: 0, max: 3 }, m_carne: { min: 0, max: 2, free: 0, extra: 10 } };
+byId('p_bol').modCfg = { m_guisado: { max: 2 } };
+db.config.quickNotes = ['Sin cebolla', 'Sin cilantro', 'Sin salsa', 'Salsa aparte', 'Bien dorada', 'Para llevar'];
 
 // Menudo solo los domingos: se apaga entre semana desde Menú → Disponibles. La demo lo deja activo.
 db.areas = [{ id: 'a_salon', name: 'Salón' }, { id: 'a_most', name: 'Mostrador' }];

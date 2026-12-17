@@ -20,7 +20,7 @@ const Catalog = {
     } else if (Catalog.tab === 'categorias') {
       body = `<table class="tbl"><tr><th>Categoría</th><th>Área de preparación</th><th>Productos</th><th></th></tr>${db.categories.map((c) => `<tr><td><i class="dot" style="background:${c.color}"></i> ${esc(c.name)}</td><td>${c.station}</td><td>${db.products.filter((p) => p.catId === c.id).length}</td><td><button class="btn sm" data-ec="${c.id}">Editar</button></td></tr>`).join('')}</table>`;
     } else {
-      body = `<table class="tbl"><tr><th>Grupo</th><th>Mín / Máx</th><th>Opciones</th><th></th></tr>${db.modGroups.map((g) => `<tr><td>${esc(g.name)}</td><td>${g.min} / ${g.max}</td><td>${g.options.map((o) => esc(o.name) + (o.price ? ` (+${money(o.price)})` : '')).join(', ')}</td><td><button class="btn sm" data-em="${g.id}">Editar</button></td></tr>`).join('')}</table>`;
+      body = `<table class="tbl"><tr><th>Grupo</th><th>Reglas</th><th>Opciones</th><th></th></tr>${db.modGroups.map((g) => `<tr><td>${esc(g.name)}</td><td>${esc(QrCore.limitText(QrCore.rules(null, g)))}${g.repeat ? ' · repetibles' : ''}${g.extra && g.free !== undefined ? ` · ${g.free} incl., extra +${money(g.extra)}` : ''}</td><td>${g.options.map((o) => (o.off ? '<s>' : '') + esc(o.name) + (o.price ? ` (+${money(o.price)})` : '') + (o.off ? '</s>' : '')).join(', ')}</td><td><button class="btn sm" data-em="${g.id}">Editar</button></td></tr>`).join('')}</table>`;
     }
     main.innerHTML = `<div class="topbar"><h2>Menú</h2><div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${Catalog.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="spacer"></div><button class="btn primary" id="new">+ Nuevo</button></div>${body}`;
     $$('[data-tab]', main).forEach((b) => b.addEventListener('click', () => { Catalog.tab = b.dataset.tab; App.render(); }));
@@ -64,7 +64,10 @@ const Catalog = {
       <label class="fld">Precio (${db.config.pricesIncludeIva ? 'con IVA' : 'sin IVA'})<input name="price" type="number" step="0.01" min="0" required value="${p?.price ?? ''}"></label>
       <label class="fld">Categoría<select name="catId">${db.categories.map((c) => `<option value="${c.id}" ${p?.catId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" name="active" ${p?.active !== false ? 'checked' : ''}> Activo (visible en la comanda)</label>
-      <fieldset class="span2"><legend>Modificadores</legend>${db.modGroups.map((g) => `<label class="chk"><input type="checkbox" name="mg" value="${g.id}" ${p?.modGroups?.includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('')}</fieldset>
+      <fieldset class="span2"><legend>Opciones del platillo</legend>
+        <p class="muted small">Marca los grupos que aplican. Si este platillo necesita otras reglas que el grupo (p. ej. la quesadilla lleva hasta 3 guisados y la gordita 1), escríbelas aquí; vacío = como el grupo.</p>
+        <div class="mgcfg">${db.modGroups.map((g) => { const c = p?.modCfg?.[g.id] || {}; const on = p?.modGroups?.includes(g.id); return `<div class="mgrow ${on ? 'on' : ''}"><label class="chk"><input type="checkbox" name="mg" value="${g.id}" ${on ? 'checked' : ''}> <b>${esc(g.name)}</b> <small class="muted">${esc(QrCore.limitText(QrCore.rules(null, g)))} · ${g.options.length} opciones</small></label>
+          <div class="ov"><label>Mín<input type="number" min="0" data-ov="${g.id}|min" value="${c.min ?? ''}" placeholder="${g.min}"></label><label>Máx<input type="number" min="0" data-ov="${g.id}|max" value="${c.max ?? ''}" placeholder="${g.max || '∞'}"></label><label>Incluidos<input type="number" min="0" data-ov="${g.id}|free" value="${c.free ?? ''}" placeholder="${g.free ?? 'todos'}"></label><label>Extra $<input type="number" min="0" step="0.5" data-ov="${g.id}|extra" value="${c.extra ?? ''}" placeholder="${g.extra || 0}"></label></div></div>`; }).join('')}</div></fieldset>
       <fieldset class="span2"><legend>Receta (descuenta inventario al vender)</legend><div id="rec"></div>
         <div class="row gap"><select id="rins">${db.insumos.map((i) => `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('')}</select><input id="rqty" type="number" step="0.001" placeholder="Cantidad" class="num"><button type="button" class="btn sm" id="radd">Agregar</button></div></fieldset>
       </form>`, actions: [
@@ -75,11 +78,15 @@ const Catalog = {
       { label: 'Cancelar' },
       { label: 'Guardar', kind: 'primary', onClick: (w) => {
         const f = $('form', w); if (!f.reportValidity()) return false;
-        const data = { name: f.name.value.trim(), price: round2(Number(f.price.value)), catId: f.catId.value, active: f.active.checked, modGroups: $$('[name=mg]:checked', f).map((x) => x.value), recipe };
+        const modGroups = $$('[name=mg]:checked', f).map((x) => x.value);
+        const modCfg = {};
+        $$('[data-ov]', f).forEach((x) => { const [gid, k] = x.dataset.ov.split('|'); if (!modGroups.includes(gid) || x.value === '') return; (modCfg[gid] = modCfg[gid] || {})[k] = Math.max(0, Number(x.value)); });
+        const data = { name: f.name.value.trim(), price: round2(Number(f.price.value)), catId: f.catId.value, active: f.active.checked, modGroups, modCfg, recipe };
         if (p) Object.assign(p, data); else db.products.push({ id: uid('p'), ...data });
         Store.save(); App.render();
       } },
     ] });
+    $$('[name=mg]', m.el).forEach((x) => x.addEventListener('change', () => x.closest('.mgrow').classList.toggle('on', x.checked)));
     const draw = () => {
       $('#rec', m.el).innerHTML = recipe.length ? `<table class="tbl">${recipe.map((r, k) => { const i = Store.byId('insumos', r.insumoId); return `<tr><td>${esc(i?.name || '?')}</td><td class="r">${r.qty} ${esc(i?.unit || '')}</td><td class="r">${money((i?.cost || 0) * r.qty)}</td><td><button type="button" class="icon-btn" data-rr="${k}">✕</button></td></tr>`; }).join('')}</table>` : '<p class="muted">Sin receta</p>';
       $$('[data-rr]', m.el).forEach((b) => b.addEventListener('click', () => { recipe.splice(Number(b.dataset.rr), 1); draw(); }));
@@ -109,24 +116,34 @@ const Catalog = {
   },
 
   async editMods(g) {
-    const v = await UI.form(g ? 'Editar modificadores' : 'Nuevo grupo de modificadores', [
-      { key: 'name', label: 'Nombre del grupo', required: true },
-      { key: 'min', label: 'Mínimo a elegir (1 = obligatorio)', type: 'number', default: 0 },
-      { key: 'max', label: 'Máximo a elegir', type: 'number', default: 1 },
-      { key: 'options', label: 'Opciones, una por línea: Nombre = precio. Para paquetes agrega > nombre exacto del producto para descontar su receta y mostrarlo en cocina.', type: 'textarea' },
-    ], g ? { ...g, options: g.options.map((o) => `${o.name} = ${o.price}${o.productId ? ' > ' + (Store.byId('products', o.productId)?.name || '') : ''}`).join('\n') } : {});
+    const optTxt = (o) => `${o.name} = ${o.price || 0}${o.productId ? ' > ' + (Store.byId('products', o.productId)?.name || '') : ''}${o.off ? ' (agotado)' : ''}`;
+    const v = await UI.form(g ? 'Editar grupo de opciones' : 'Nuevo grupo de opciones', [
+      { key: 'name', label: 'Nombre del grupo (lo ve el mesero: Guisado, Carne, Salsa…)', required: true },
+      { key: 'min', label: 'Mínimo a elegir (0 = opcional, 1 = obligatorio)', type: 'number', default: 0 },
+      { key: 'max', label: 'Máximo a elegir (0 = sin límite)', type: 'number', default: 1 },
+      { key: 'repeat', label: 'Se puede repetir una opción (doble papas)', type: 'checkbox' },
+      { key: 'free', label: 'Incluidos en el precio (vacío = todos)', type: 'number', blank: true },
+      { key: 'extra', label: 'Costo de cada uno extra', type: 'number', default: 0 },
+      { key: 'options', label: 'Opciones, una por línea: Nombre = precio. Agrega «(agotado)» para ocultarla hoy. Para paquetes: > nombre exacto del producto (descuenta su receta).', type: 'textarea' },
+    ], g ? { ...g, free: g.free ?? '', options: g.options.map(optTxt).join('\n') } : {});
     if (!v) return;
     let missing = '';
-    const options = v.options.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const AG = /\(agotado\)/ig;
+    const options = String(v.options || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+      const off = AG.test(l); AG.lastIndex = 0; l = l.replace(AG, '').trim();
       const [left, link] = l.split('>'); const [n, pr] = left.split('=');
       const opt = { name: n.trim(), price: round2(Number(pr) || 0) };
+      if (off) opt.off = true;
       if (link?.trim()) { const p = Store.db.products.find((x) => x.name.toLowerCase() === link.trim().toLowerCase()); if (p) opt.productId = p.id; else missing = link.trim(); }
       return opt;
     });
     if (missing) return UI.toast(`No existe el producto “${missing}”`, 'err');
     if (!options.length) return UI.toast('Agrega al menos una opción', 'err');
-    const data = { name: v.name, min: Math.max(0, v.min), max: Math.max(1, v.max, v.min), options };
-    if (g) Object.assign(g, data); else Store.db.modGroups.push({ id: uid('m'), ...data });
+    const min = Math.max(0, Number(v.min) || 0), max = Math.max(0, Number(v.max) || 0);
+    const data = { name: v.name, min, max: max && max < min ? min : max, repeat: !!v.repeat, extra: Math.max(0, Number(v.extra) || 0), options };
+    const hasFree = v.free !== '' && v.free !== null && v.free !== undefined && !isNaN(Number(v.free));
+    if (g) { Object.assign(g, data); if (hasFree) g.free = Math.max(0, Number(v.free)); else delete g.free; }
+    else Store.db.modGroups.push({ id: uid('m'), ...data, ...(hasFree ? { free: Math.max(0, Number(v.free)) } : {}) });
     Store.save(); App.render();
   },
 };
@@ -331,6 +348,10 @@ const Settings = {
         <label class="chk"><input type="checkbox" name="kdsSound" ${c.kdsSound ? 'checked' : ''}> Sonido en cocina y en solicitudes de mesa</label>
         <label class="chk"><input type="checkbox" name="printKitchenTickets" ${c.printKitchenTickets ? 'checked' : ''}> Imprimir comanda por área al enviar</label>
         <label class="chk"><input type="checkbox" name="qrOrdering" ${c.qrOrdering ? 'checked' : ''}> Permitir pedidos desde el menú QR de la mesa</label>
+        <h4 class="span2" style="margin:8px 0 0">Comanda del mesero</h4>
+        <label class="chk"><input type="checkbox" name="askGuests" ${c.askGuests !== false ? 'checked' : ''}> Preguntar cuántas personas al abrir una mesa</label>
+        <label class="chk"><input type="checkbox" name="topSellers" ${c.topSellers !== false ? 'checked' : ''}> Mostrar primero «★ Más pedidos» (lo más vendido en 14 días)</label>
+        <label class="fld span2">Notas rápidas para cocina, separadas por coma (aparecen como botones al pedir)<input name="quickNotes" value="${esc((c.quickNotes || []).join(', '))}" placeholder="Sin cebolla, Sin chile, Bien dorada, Para llevar"></label>
         <div class="span2"><button class="btn primary">Guardar configuración</button></div>
       </form>
       <div class="panel"><h3>Equipos y app</h3>${Settings.devicesHTML()}</div>
@@ -343,6 +364,7 @@ const Settings = {
       const tips = f.tips.value.split(',').map((x) => Number(x.trim())).filter((x) => !isNaN(x) && x >= 0);
       Object.assign(c, { businessName: f.businessName.value.trim(), rfc: f.rfc.value.trim().toUpperCase(), address: f.address.value.trim(), phone: f.phone.value.trim(), ivaRate: Math.max(0, Number(f.iva.value)) / 100, tipOptions: tips.length ? tips : [0], deliveryFee: Math.max(0, Number(f.deliveryFee.value)), ticketFooter: f.ticketFooter.value, pricesIncludeIva: f.pricesIncludeIva.checked, requireSupervisorForCancel: f.requireSupervisorForCancel.checked,
         loyaltyRate: Math.max(0, Number(f.loyalty.value) || 0) / 100, courses: f.courses.checked, kdsSound: f.kdsSound.checked, printKitchenTickets: f.printKitchenTickets.checked, qrOrdering: f.qrOrdering.checked,
+        askGuests: f.askGuests.checked, topSellers: f.topSellers.checked, quickNotes: f.quickNotes.value.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 24),
         channels: (() => { const list = f.channels.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, cm] = l.split('='); const name = n.trim(); const old = c.channels.find((x) => x.name.toLowerCase() === name.toLowerCase()); return { id: old?.id || name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '') || uid('ch'), name, commission: Math.max(0, Number(cm) || 0) }; }); if (!list.some((x) => x.id === 'propio')) list.unshift({ id: 'propio', name: 'Propio', commission: 0 }); return list; })() });
       Store.save(); UI.toast('Configuración guardada');
     });
