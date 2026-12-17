@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Instalación Supremesa</title>
-<meta name="claude:search" content="Guía de instalación de Supremesa con cinco escenarios de restaurante: una sola PC, PC con celulares en el wifi del local, todo en la nube, solo celulares y tabletas, y varias sucursales. Incluye un selector de tres preguntas que recomienda el escenario, lo que el desarrollador crea una sola vez (hosting gratuito y proyecto de Supabase), costos y un caso de prueba con una taquería. Página de pasos numerados con bandas de color; también llamada manual de instalación o puesta en marcha del punto de venta.">
+<meta name="claude:search" content="Guía de instalación de Supremesa con cinco escenarios de restaurante: una sola PC, PC con celulares en el wifi del local, todo en la nube, solo celulares y tabletas, y varias sucursales. Incluye un selector de tres preguntas que recomienda el escenario, lo que el desarrollador crea una sola vez (hosting gratuito y proyecto de Supabase), costos. Página de pasos numerados con bandas de color; también llamada manual de instalación o puesta en marcha del punto de venta.">
 <meta name="description" content="Cómo instalar Supremesa en cinco escenarios: una sola PC, PC y celulares en wifi, nube, solo celulares y varias sucursales. Sin costo de servidor.">
 <link rel="icon" href="app/icons/icon.svg">
 <link rel="stylesheet" href="sitio.css">
@@ -32,7 +32,7 @@
       <label><input type="radio" name="q3" id="q3b" value="no"> Se cae seguido o no hay</label></fieldset>
   </div>
   <p class="answer" id="answer" aria-live="polite"></p>
-  <nav class="scroll" aria-label="Contenido"><a href="#una-vez">Lo que creas una vez</a><a href="#e1">1 · Una PC</a><a href="#e2">2 · PC + celulares en wifi</a><a href="#e3">3 · Nube</a><a href="#e4">4 · Solo celulares</a><a href="#e5">5 · Sucursales</a><a href="#milpas">Caso: Las Milpas</a></nav>
+  <nav class="scroll" aria-label="Contenido"><a href="#una-vez">Lo que creas una vez</a><a href="#e1">1 · Una PC</a><a href="#e2">2 · PC + celulares en wifi</a><a href="#e3">3 · Nube</a><a href="#e4">4 · Solo celulares</a><a href="#e5">5 · Sucursales</a></nav>
 </div></section>
 
 <section class="band maiz" id="una-vez"><div class="wrap split">
@@ -63,52 +63,6 @@
 </div></section>
 
 <section class="band"><div class="wrap" id="escenarios"></div></section>
-
-<section class="band deep" id="milpas"><div class="wrap">
-  <h2>Caso de prueba: Las Milpas, Jesús María, Ags.</h2>
-  <p class="muted">Prospecto. Se armó su menú público (tacos, arrachera, birria y menudo, gorditas, bebidas y postres) dentro de Supremesa y se probó el escenario 3 de punta a punta contra una nube real de Supabase. Recetas, existencias, mesas y personal son de ejemplo.</p>
-  <div class="split" style="margin-top:20px">
-    <div>
-      <h3>Lo que sabemos del negocio</h3>
-      <ul class="check">
-        <li>Una sucursal, abre todos los días</li>
-        <li>Toma pedidos a domicilio por WhatsApp y teléfono</li>
-        <li>Acepta efectivo y tarjetas</li>
-        <li>Platillos con opciones: carne, de comal o frita, guisado, con queso</li>
-        <li>Menudo solo domingo: se apaga entre semana con «Disponibles = 0»</li>
-      </ul>
-      <h3 style="margin-top:24px">Recomendación: escenario 3 (nube)</h3>
-      <p>Sin PC que dejar encendida, el dueño ve la venta desde su celular, los meseros usan sus propios teléfonos y el menú QR reemplaza buena parte de las llamadas para pedir. WhatsApp y Teléfono quedan como canales de venta con su propio reporte. Si el internet del local falla seguido, cambiar al escenario 2 con la PC de caja.</p>
-      <p><a class="btn pri" href="app/demos/las-milpas.json" download>Descargar su menú para la demo</a></p>
-      <p class="muted small">En la demo: entra con 1234 → Configuración → Restaurar respaldo → elige el archivo.</p>
-    </div>
-    <div>
-      <h3>Resultado de la prueba (17 dic 2026)</h3>
-      <div class="bars">
-        <div class="bar"><b>Mesa → cocina</b><i style="width:30%"></i><span>1.1–2.4 s</span></div>
-        <div class="bar"><b>Productos cargados</b><i style="width:100%"></i><span>44</span></div>
-        <div class="bar"><b>Equipos vinculados</b><i style="width:45%"></i><span>3 + cliente QR</span></div>
-        <div class="bar"><b>Casos de prueba</b><i style="width:100%"></i><span>22 de 22</span></div>
-      </div>
-      <ul class="check" style="margin-top:16px">
-        <li>PC de caja crea el restaurante; celular entra por QR, tableta de cocina por código</li>
-        <li>Dos ventas al mismo tiempo en equipos distintos: folios sin repetir, inventario exacto</li>
-        <li>Pedido desde el menú QR de la mesa 5 llega al mesero</li>
-        <li>Celular sin internet y recargado conserva su cambio y lo manda al volver</li>
-        <li>Equipo desvinculado deja de sincronizar al momento</li>
-      </ul>
-    </div>
-  </div>
-  <h3 style="margin-top:30px">Para que Las Milpas lo use mañana</h3>
-  <ol class="steps">
-    <li><b>Tú: app publicada y nube creada</b>Los cuatro pasos de arriba (una vez).</li>
-    <li><b>Tú, en su PC o tableta de caja: crear el restaurante</b>Abre la app → Conectar este equipo → Crear restaurante en la nube → nombre «Las Milpas», código de alta. Restaura antes su menú de ejemplo y ajústalo con ellos.</li>
-    <li><b>Con el dueño: usuarios reales</b>Un PIN por persona en Usuarios; cambia los PINs de demostración.</li>
-    <li><b>Vincular equipos</b>Configuración → Vincular otro equipo → cada mesero escanea con su celular y lo instala como app; igual la tableta de cocina.</li>
-    <li><b>Imprimir QR de mesas</b>Configuración → Menú QR → imprimir y enmicar.</li>
-    <li><b>Turno de práctica y arranque</b>La guía de <a href="capacitacion.html">capacitación</a>, con corte Z en $0.00.</li>
-  </ol>
-</div></section>
 
 <section class="band panel"><div class="wrap">
   <h2>Equipo recomendado</h2>
@@ -152,7 +106,7 @@
       lim: 'En celulares la impresión depende del diálogo del sistema; Bluetooth directo no está soportado.' },
     { id: 'e5', t: 'Varias sucursales', para: 'Cadenas pequeñas o un dueño con dos o más locales.', tags: ['Internet', '$0 hasta llenar 500 MB', '20 minutos por sucursal'],
       need: ['Un proyecto de Supabase (el mismo para todas o uno por sucursal)', 'Escenario 3 en cada sucursal'],
-      steps: ['Crea un restaurante por sucursal con el mismo código de alta («Las Milpas Centro», «Las Milpas Norte»). Cada una tiene sus equipos, folios, inventario y cortes.', 'En el celular del dueño: Configuración → Agregar otra sucursal, con un código de vinculación de cada una.', 'El dueño cambia de sucursal con un botón; cada una guarda sus datos aparte en el equipo.', 'Para copiar el menú a una sucursal nueva: Descargar respaldo en una y Restaurar respaldo en la otra antes de crearla en la nube.'],
+      steps: ['Crea un restaurante por sucursal con el mismo código de alta (por ejemplo «Mi Fonda Centro» y «Mi Fonda Norte»). Cada una tiene sus equipos, folios, inventario y cortes.', 'En el celular del dueño: Configuración → Agregar otra sucursal, con un código de vinculación de cada una.', 'El dueño cambia de sucursal con un botón; cada una guarda sus datos aparte en el equipo.', 'Para copiar el menú a una sucursal nueva: Descargar respaldo en una y Restaurar respaldo en la otra antes de crearla en la nube.'],
       lim: 'No hay reporte consolidado de todas las sucursales en una sola pantalla: se revisa sucursal por sucursal. Si la base pasa de 500 MB, se divide en proyectos o se sube a Supabase Pro (US$25 al mes).' },
   ];
   document.getElementById('escenarios').innerHTML = '<h2>Los cinco escenarios</h2>' + E.map((e, k) => `

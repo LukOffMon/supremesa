@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supremesa para Las Milpas</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Propuesta y demo de Supremesa preparada para Las Milpas.">
+<link rel="icon" href="../app/icons/icon.svg">
+<link rel="stylesheet" href="../sitio.css">
+<style>
+.pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+.pins div{background:#fffaf0;border:1px solid #eadfca;border-radius:14px;padding:12px 14px;color:#17140f}
+.pins b{display:block;font-size:24px;letter-spacing:2px}
+.pins span{font-size:13px;color:#6b6152}
+.trae{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.trae div{border-radius:16px;padding:18px;background:#fff;border:1px solid #eadfca}
+.trae b{display:block;font-size:30px;line-height:1.1}
+.note{font-size:13px;color:#6b6152;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../app/icons/icon.svg" alt="" width="34" height="34">Supremesa</a>
+  <nav aria-label="Secciones"><a href="#probar">Probar</a><a href="#ejercicios">Ejercicios</a><a href="#arranque">Arranque</a><a class="cta" href="../app/?demo=las-milpas">Abrir la demo</a></nav>
+</div></header>
+
+<main>
+<section class="band hero"><div class="wrap split">
+  <div>
+    <p class="muted" style="margin:0 0 6px">Propuesta para Las Milpas · Jesús María, Ags.</p>
+    <h1>Su menú ya está dentro de Supremesa. Pruébelo hoy.</h1>
+    <p class="lead">Armamos una demo con sus platillos y precios para que usted y su equipo la usen como si fuera un día normal: tomar órdenes en la mesa, mandarlas a cocina, cobrar y ver la venta. No se instala nada y no cuesta nada probarla.</p>
+    <div class="row"><a class="btn pri" href="../app/?demo=las-milpas">Abrir la demo en este equipo</a><a class="btn sec" href="../capacitacion.html">Guía de uso</a></div>
+    <p class="note">Funciona en la PC y en el celular. En el celular, ábrala con el teléfono vertical para ver la pantalla dividida.</p>
+  </div>
+  <div id="probar">
+    <h3 style="margin-top:0">Entrar con estos PIN</h3>
+    <div class="pins">
+      <div><b>1234</b><span>Dueño: todo, reportes y ajustes</span></div>
+      <div><b>2222</b><span>Caja: cobrar y cortes</span></div>
+      <div><b>1111</b><span>Mesero 1</span></div>
+      <div><b>3333</b><span>Mesero 2</span></div>
+      <div><b>4444</b><span>Cocina: pantalla de comandas</span></div>
+    </div>
+    <p class="note">Son PIN de prueba. Al arrancar en serio cada persona tiene el suyo.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Qué trae la demo</h2>
+  <div class="trae">
+    <div><b>44</b>platillos y bebidas de su menú, con sus opciones: carne, guisado, de comal o frita, con queso, sabor de agua</div>
+    <div><b>14</b>mesas: Salón 1 a 10 y Mostrador M1 a M4</div>
+    <div><b>5</b>usuarios con permisos distintos: dueño, caja, dos meseros y cocina</div>
+    <div><b>14 días</b>de ventas de ejemplo para que Inicio, Reportes y Cortes tengan datos desde el primer minuto</div>
+  </div>
+  <p class="note">Las ventas, recetas, existencias y personal son de ejemplo. Cuando quiera empezar con datos reales: Configuración → «Borrar ventas de ejemplo» (se quedan menú, mesas y usuarios).</p>
+</div></section>
+
+<section class="band panel" id="ejercicios"><div class="wrap">
+  <h2>Pruébela en 15 minutos</h2>
+  <ol class="steps">
+    <li><b>Caja abre el turno (2222)</b>Caja y cortes → Abrir caja → fondo de $1,000.</li>
+    <li><b>Mesero toma una mesa (1111)</b>Salir → entrar con 1111 → Mesas → Salón 3 → 2 personas. Pida 3 gorditas (elija guisado), 2 tacos de arrachera y un agua de sabor de ½ L. En el celular la cuenta queda arriba y el menú abajo; arrastre la barra del medio para cambiar el tamaño.</li>
+    <li><b>Mandar a cocina</b>Botón «Enviar». Entre con 4444: la comanda aparece en cocina. Márquela como lista.</li>
+    <li><b>Pedido por WhatsApp</b>Con 2222: Llevar / Domicilio → canal WhatsApp → nombre y teléfono del cliente → una birria mediana → cobrar con transferencia.</li>
+    <li><b>Cobrar la mesa</b>Con 2222: Mesas → Salón 3 → Cobrar. Pruebe pagar una parte en efectivo y otra con tarjeta, con propina.</li>
+    <li><b>Menudo solo domingo</b>Con 1234: Menú → Disponibles → menudo en 0. Así nadie lo puede pedir entre semana.</li>
+    <li><b>Ver la venta como dueño (1234)</b>Inicio y Reportes: ventas por día, platillos más vendidos, comparación contra la semana pasada.</li>
+    <li><b>Corte de caja</b>Con 2222: Caja y cortes → Corte Z → contar el efectivo. La diferencia debe salir en $0.00.</li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div>
+    <h2>El celular del mesero, partido en dos</h2>
+    <p>Arriba la cuenta, abajo el menú; cada mitad se desplaza por su lado. El mesero recorre el menú con el pulgar sin perder de vista lo que ya lleva la mesa. «Enviar» y «Cobrar» siempre a la mano.</p>
+    <p class="muted small">Doble toque en la barra del medio cambia las mitades de lugar. Si alguien prefiere pestañas: Apariencia → «Comanda en el celular».</p>
+  </div>
+  <div class="phsplit" role="img" aria-label="Ilustración: celular con la cuenta arriba y el menú abajo">
+    <div class="ph"><div class="pa"><div class="sl"><span>3 Gordita</span><b>$105</b></div><div class="sl"><span>2 Taco arrachera</span><b>$80</b></div><div class="sl new"><span>1 Agua ½ L</span><b>$25</b></div></div>
+    <div class="gp"><span>Cuenta · 6 art. · $210 · 1 sin enviar</span></div>
+    <div class="pb"><i>Gordita</i><i>Quesadilla</i><i>Taco</i><i>Torta</i><i>Birria</i><i>Agua</i></div>
+    <div class="ab"><span>Enviar (1)</span><span>Cobrar $210</span></div></div>
+  </div>
+</div></section>
+
+<section class="band deep"><div class="wrap split">
+  <div>
+    <h2>Lo que recomendamos para Las Milpas</h2>
+    <p><b>Todo en la nube.</b> No hace falta dejar una PC encendida: los meseros usan sus propios celulares, la cocina una tableta, y usted ve la venta desde su teléfono donde esté. WhatsApp y Teléfono quedan como canales de venta con su propio reporte, y el menú QR en cada mesa permite que el cliente pida o llame al mesero.</p>
+    <p class="muted">Si el internet del local falla seguido, se usa la PC de caja como servidor dentro del wifi del local y todo sigue funcionando sin internet.</p>
+    <p><a class="btn sec" href="../instalacion.html#e3">Ver el detalle técnico</a></p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Lo que ya probamos con su menú</h3>
+    <div class="bars">
+      <div class="bar"><b>Mesa → cocina</b><i style="width:30%"></i><span>1–2.5 s</span></div>
+      <div class="bar"><b>Productos cargados</b><i style="width:100%"></i><span>44</span></div>
+      <div class="bar"><b>Equipos conectados</b><i style="width:45%"></i><span>3 + QR</span></div>
+      <div class="bar"><b>Pruebas</b><i style="width:100%"></i><span>22 de 22</span></div>
+    </div>
+    <ul class="check" style="margin-top:16px">
+      <li>Dos ventas al mismo tiempo en equipos distintos: folios sin repetir e inventario exacto</li>
+      <li>Pedido desde el QR de una mesa llega al mesero</li>
+      <li>Un celular sin internet conserva lo que capturó y lo manda al regresar la señal</li>
+      <li>Un equipo dado de baja deja de recibir datos al instante</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="arranque"><div class="wrap">
+  <h2>Para arrancar en serio</h2>
+  <ol class="steps">
+    <li><b>Revisar juntos el menú</b>Precios, opciones y platillos que falten. Se ajusta en minutos desde Menú.</li>
+    <li><b>Dar de alta a su gente</b>Un PIN por persona, con su rol: caja, mesero, cocina.</li>
+    <li><b>Conectar los equipos</b>La caja crea el restaurante en la nube; cada mesero escanea un QR con su celular y lo instala como app; igual la tableta de cocina.</li>
+    <li><b>Imprimir los QR de las mesas</b>Configuración → Menú QR → imprimir y enmicar.</li>
+    <li><b>Un turno de práctica</b>Con la <a href="../capacitacion.html">guía de uso</a>, cerrando con un corte en $0.00 de diferencia.</li>
+    <li><b>Arranque</b>Borrar ventas de ejemplo y empezar a vender.</li>
+  </ol>
+  <h3 style="margin-top:30px">Lo que necesitamos de ustedes</h3>
+  <ul class="check">
+    <li>Nombres y puesto de quienes van a usarlo</li>
+    <li>Confirmar precios y opciones del menú</li>
+    <li>Qué equipos tienen: PC o tableta para caja, celulares, tableta para cocina, impresora de tickets (opcional)</li>
+    <li>Si el internet del local es estable</li>
+  </ul>
+  <p class="note"><a href="../app/demos/las-milpas.json" download>Descargar el menú de la demo</a> (respaldo para restaurar en otro equipo: Configuración → Restaurar respaldo).</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <div><b style="color:#f4efe6">Supremesa</b> · propuesta para Las Milpas</div>
+  <div class="row"><a href="../index.html">Sitio de Supremesa</a><a href="../app/?demo=las-milpas">Demo</a></div>
+</div></footer>
+</body>
+</html>
