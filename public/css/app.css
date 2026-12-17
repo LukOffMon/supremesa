@@ -390,3 +390,82 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12p
   .kdsplit .pa, .kdsplit .pb { display: block; overflow: auto; overscroll-behavior: contain; padding: 2px; }
   .kdsplit .allday { margin-bottom: 4px; max-height: 76px; overflow: auto; }
 }
+
+/* ---------- Comanda 2: opciones múltiples, controles grandes, menos ruido ---------- */
+/* Avisos arriba, pequeños, sin tapar los botones de abajo */
+#toasts { top: calc(10px + env(safe-area-inset-top)); bottom: auto; right: 50%; transform: translateX(50%); align-items: center; pointer-events: none; }
+.toast { padding: 9px 14px; font-size: 14px; max-width: min(92vw, 420px); pointer-events: auto; }
+@media (max-width: 760px) { #toasts { left: 10px; right: 10px; bottom: auto; transform: none; } }
+
+/* Hoja de opciones */
+.sheet-picker .picker { display: flex; flex-direction: column; gap: 14px; }
+.mgp h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.mgp .lim { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--panel-2, rgba(127,127,127,.15)); color: var(--muted); }
+.mgp.need .lim { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.mgp .lim.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.mgp .cnt { margin-left: auto; font-weight: 800; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); color: inherit; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.chip small { font-weight: 600; color: var(--muted); }
+.chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+.chip.on::before { content: "✓"; font-weight: 800; color: var(--accent); }
+.chip.off { opacity: .45; text-decoration: line-through; cursor: default; }
+.chip.sm { min-height: 38px; padding: 6px 12px; font-weight: 500; }
+.chip .cq { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; background: var(--accent); color: var(--accent-ink); border-radius: 10px; }
+.chip .cq i { font-style: normal; font-weight: 800; width: 30px; height: 30px; display: grid; place-items: center; }
+.chip .cq b { min-width: 14px; text-align: center; }
+.pk-note { width: 100%; margin-top: 8px; }
+.chips.qn { margin-bottom: 4px; }
+.sheet-picker footer { align-items: center; }
+.qstep { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; border: 1px solid var(--line); border-radius: 14px; padding: 3px; }
+.qstep button { width: 42px; height: 42px; border: 0; border-radius: 11px; background: var(--panel); color: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+.qstep b { min-width: 28px; text-align: center; font-size: 18px; }
+
+/* Comensales: botones grandes */
+.gpad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+.gpad .btn { font-size: 22px; min-height: 60px; }
+
+/* Productos: contador de lo que ya va en la cuenta y marca de opciones */
+.prod .pc { position: absolute; top: 6px; right: 6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 13px; display: grid; place-items: center; font-style: normal; }
+.prod .pm { position: absolute; bottom: 8px; right: 10px; font-style: normal; color: var(--muted); font-weight: 800; }
+.prod.has { border-color: var(--accent); }
+.prod { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+:root[data-grid="compacta"] .products { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+:root[data-grid="compacta"] .prod { min-height: 70px; padding: 8px 10px 8px 13px; font-size: 14px; }
+:root[data-grid="grande"] .products { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+:root[data-grid="grande"] .prod { min-height: 120px; font-size: 18px; }
+
+/* Líneas: − cantidad + directo, sin abrir menús */
+.line { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.line .qx { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.line .qx button { width: 36px; height: 36px; border: 0; background: transparent; color: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+.line .qx b { min-width: 22px; text-align: center; color: var(--accent); }
+.line .q { min-width: 34px; }
+
+/* Editor de producto: reglas por platillo */
+.mgcfg { display: flex; flex-direction: column; gap: 8px; }
+.mgrow { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.mgrow .ov { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.mgrow.on .ov { display: grid; }
+.mgrow .ov label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+.mgrow .ov input { width: 100%; }
+.small { font-size: 13px; }
+
+@media (max-width: 760px) {
+  :root[data-grid="compacta"] .products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root[data-grid="normal"] .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-grid="grande"] .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-grid="compacta"] .prod { min-height: 64px; font-size: 13.5px; }
+  .hide-sm { display: none; }
+  .mgrow .ov { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-picker .chip { min-height: 48px; }
+}
+/* Ajustes tras revisar en celular */
+.prod span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; }
+.prod { justify-content: space-between; }
+:root[data-grid="compacta"] .vsplit .prod, :root[data-grid="compacta"] .prod { min-height: 72px; gap: 4px; }
+.sheet-picker footer { flex-wrap: nowrap; }
+.sheet-picker footer .btn.primary { flex: 1; white-space: nowrap; min-height: 48px; font-size: 17px; }
+@media (max-width: 760px) { .sheet-picker footer > .btn:not(.primary) { display: none; } }
+.toast { font-size: 14px; }
+.toast { pointer-events: none !important; }

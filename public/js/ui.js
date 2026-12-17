@@ -17,9 +17,11 @@ const UI = {
     const t = document.createElement('div');
     t.className = 'toast ' + kind;
     t.textContent = msg;
-    $('#toasts').appendChild(t);
-    setTimeout(() => t.classList.add('out'), 2600);
-    setTimeout(() => t.remove(), 3000);
+    const box = $('#toasts'); box.appendChild(t);
+    while (box.children.length > 2) box.firstElementChild.remove();   // como mucho 2 avisos a la vez
+    const ms = kind === 'err' ? 3200 : Math.min(3200, 1600 + msg.length * 25);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => t.remove(), ms + 400);
   },
 
   /* Modal genérico. Devuelve {el, close}. onClose se ejecuta al cerrar. */
@@ -94,7 +96,7 @@ const UI = {
           out = {};
           fields.forEach((f) => {
             const el = form.elements[f.key];
-            out[f.key] = f.type === 'checkbox' ? el.checked : f.type === 'number' ? Number(el.value) : el.value.trim();
+            out[f.key] = f.type === 'checkbox' ? el.checked : f.type === 'number' ? (f.blank && el.value === '' ? '' : Number(el.value)) : el.value.trim();
           });
         } },
       ] });

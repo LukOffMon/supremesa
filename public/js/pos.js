@@ -25,6 +25,20 @@ const POS = {
     return o;
   },
   order() { return Store.db.orders.find((o) => o.id === this.activeOrderId); },
+  /* Lo más vendido en los últimos 14 días (se recalcula cada 10 min). */
+  topSellers() {
+    const now = Date.now();
+    if (POS._top && now - POS._top.at < 600000 && POS._top.n === Store.db.orders.length) return POS._top.ids;
+    const since = new Date(now - 14 * 864e5).toISOString(), cnt = {};
+    for (const o of Store.db.orders) if (o.status === 'pagada' && o.closedAt >= since) for (const i of o.items) if (!i.cancelled) cnt[i.productId] = (cnt[i.productId] || 0) + i.qty;
+    const ids = Object.keys(cnt).filter((id) => Store.byId('products', id)?.active).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12);
+    POS._top = { at: now, n: Store.db.orders.length, ids };
+    return ids;
+  },
+  match(p, q) {
+    const n = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const qq = n(q); return n(p.name).includes(qq) || n(Store.byId('categories', p.catId)?.name).includes(qq);
+  },
   openOrdersFor(tableId) { return Store.db.orders.filter((o) => o.status === 'abierta' && o.tableId === tableId); },
   tableLabel(o) {
     if (o.type === 'mesa') { const t = Store.byId('tables', o.tableId); return 'Mesa ' + (t ? t.name : '?'); }
@@ -33,7 +47,7 @@ const POS = {
   openEditor(order, origin) {
     this.activeOrderId = order.id;
     this.originView = origin || App.view;
-    this.selLine = null; this.search = ''; this.catFilter = null; this.mobileTab = order.items.length ? 'cuenta' : 'menu';
+    this.selLine = null; this.search = ''; this.catFilter = undefined; this.mobileTab = order.items.length ? 'cuenta' : 'menu';
     if (App.view !== this.originView) App.go(this.originView); else App.render();
   },
   closeEditor() { this.activeOrderId = null; this.selLine = null; App.render(); },
@@ -44,12 +58,14 @@ const POS = {
     POS.activeOrderId = null;
     const db = Store.db;
     if (!POS.area || !db.areas.some((a) => a.id === POS.area)) POS.area = db.areas[0]?.id;
-    const tables = db.tables.filter((t) => t.areaId === POS.area);
+    const mine = POS.onlyMine && App.user.role === 'mesero';
+    const tables = db.tables.filter((t) => t.areaId === POS.area && (!mine || POS.openOrdersFor(t.id).some((o) => o.waiterId === App.user.id)));
     const occupied = db.tables.filter((t) => POS.openOrdersFor(t.id).length).length;
     main.innerHTML = `<div class="topbar"><h2>Mesas</h2>
         <div class="tabs">${db.areas.map((a) => `<button class="tab ${a.id === POS.area ? 'on' : ''}" data-area="${a.id}">${esc(a.name)}</button>`).join('')}</div>
         <div class="spacer"></div>
         <span class="pill">${occupied}/${db.tables.length} ocupadas</span>
+        ${App.user.role === 'mesero' ? `<button class="btn ${POS.onlyMine ? 'primary' : 'ghost'}" id="mine">Mis mesas</button>` : ''}
         ${App.user.role === 'admin' ? `<button class="btn ${POS.editLayout ? 'primary' : 'ghost'}" id="edit-layout">${POS.editLayout ? 'Terminar edición' : 'Editar plano'}</button>` : ''}
       </div>
       ${POS.editLayout ? `<div class="editbar"><button class="btn sm" id="add-table">+ Mesa</button><button class="btn sm" id="add-area">+ Área</button><button class="btn sm" id="ren-area">Renombrar área</button><button class="btn sm danger" id="del-area">Eliminar área</button><span class="muted">Arrastra las mesas para acomodarlas. Doble clic para editar.</span></div>` : ''}
@@ -59,6 +75,7 @@ const POS = {
 
     $$('[data-area]', main).forEach((b) => b.addEventListener('click', () => { POS.area = b.dataset.area; App.render(); }));
     $('#edit-layout', main)?.addEventListener('click', () => { POS.editLayout = !POS.editLayout; App.render(); });
+    $('#mine', main)?.addEventListener('click', () => { POS.onlyMine = !POS.onlyMine; App.render(); });
     if (POS.editLayout) POS.bindLayoutEditor(main);
     else $$('.table', main).forEach((el) => el.addEventListener('click', () => POS.onTable(Store.byId('tables', el.dataset.id))));
     Plus.bindFloorPanel(main);
@@ -66,7 +83,7 @@ const POS = {
 
   tableTile(t) {
     const orders = POS.openOrdersFor(t.id);
-    let cls = 'free', info = `<small>${t.seats} lugares</small>`;
+    let cls = 'free', info = '<small>Libre</small>';
     if (orders.length) {
       const o = orders[0];
       const total = orders.reduce((s, x) => s + Calc.grandTotal(x), 0);
@@ -132,10 +149,20 @@ const POS = {
       $$('[data-o]', m.el).forEach((b) => b.addEventListener('click', () => { m.close(); POS.openEditor(Store.byId('orders', b.dataset.o), 'mesas'); }));
       return;
     }
-    const v = await UI.form(`Abrir mesa ${t.name}`, [{ key: 'guests', label: 'Número de comensales', type: 'number', default: Math.min(2, t.seats) }]);
-    if (!v) return;
+    let v = { guests: 1 };
+    if (Store.db.config.askGuests !== false) { v = await POS.guestsDialog(t); if (!v) return; }
     const o = POS.newOrder('mesa', { tableId: t.id, guests: Math.max(1, v.guests || 1) });
     POS.openEditor(o, 'mesas');
+  },
+
+  /* Comensales con botones grandes 1–8 (un toque abre la mesa). */
+  guestsDialog(t) {
+    return new Promise((res) => {
+      let out = null;
+      const n = Math.max(8, Number(t.seats) || 4);
+      const m = UI.modal({ title: `Abrir mesa ${t.name}`, body: `<p class="muted">¿Cuántas personas?</p><div class="gpad">${Array.from({ length: n }, (_, k) => `<button class="btn big" data-gn="${k + 1}">${k + 1}</button>`).join('')}</div>`, onClose: () => res(out), actions: [{ label: 'Cancelar' }] });
+      $$('[data-gn]', m.el).forEach((b) => b.addEventListener('click', () => { out = { guests: Number(b.dataset.gn) }; m.close(); }));
+    });
   },
 
   /* ---------- Editor de comanda ---------- */
@@ -145,7 +172,12 @@ const POS = {
     const db = Store.db;
     const cats = db.categories;
     const q = POS.search.toLowerCase();
-    const prods = db.products.filter((p) => p.active && (q ? p.name.toLowerCase().includes(q) : !POS.catFilter || p.catId === POS.catFilter));
+    const top = db.config.topSellers === false ? [] : POS.topSellers();
+    if (POS.catFilter === undefined) POS.catFilter = top.length ? 'top' : null;
+    const prods = q ? db.products.filter((p) => p.active && POS.match(p, q))
+      : POS.catFilter === 'top' ? top.map((id) => Store.byId('products', id)).filter((p) => p?.active)
+      : db.products.filter((p) => p.active && (!POS.catFilter || p.catId === POS.catFilter));
+    const inOrder = {}; o.items.forEach((i) => { if (!i.cancelled) inOrder[i.productId] = (inOrder[i.productId] || 0) + i.qty; });
     const waiter = Store.byId('users', o.waiterId);
     const pending = o.items.filter((i) => !i.sent && !i.cancelled).length;
     const bd = Calc.breakdown(o);
@@ -166,19 +198,21 @@ const POS = {
           <h2>${esc(POS.tableLabel(o))}</h2>
           <span class="pill">Folio ${o.folio}</span>
           <span class="pill">${o.guests} pers.</span>
-          <span class="pill">${esc(waiter?.name || '')}</span>
-          <span class="pill">${minutesSince(o.openedAt)} min</span>
+          <span class="pill hide-sm">${esc(waiter?.name || '')}</span>
+          <span class="pill hide-sm">${minutesSince(o.openedAt)} min</span>
         </div>
         <div class="menu-pane pb">
         <div class="searchbar"><input id="psearch" placeholder="Buscar producto…" value="${esc(POS.search)}" autocomplete="off"></div>
         <div class="cats">
+          ${top.length ? `<button class="cat ${POS.catFilter === 'top' ? 'on' : ''}" data-cat="top" style="--c:var(--accent)">★ Más pedidos</button>` : ''}
           <button class="cat ${!POS.catFilter ? 'on' : ''}" data-cat="">Todo</button>
           ${cats.map((c) => `<button class="cat ${POS.catFilter === c.id ? 'on' : ''}" data-cat="${c.id}" style="--c:${c.color}">${esc(c.name)}</button>`).join('')}
         </div>
         <div class="products">${prods.map((p) => {
           const c = Store.byId('categories', p.catId);
           const outOf = POS.outOfStock(p);
-          return `<button class="prod ${outOf ? 'out' : ''}" data-p="${p.id}" style="--c:${c?.color || '#64748b'}"><span>${esc(p.name)}</span><b>${money(p.price)}</b>${outOf ? '<em>Sin insumo</em>' : ''}</button>`;
+          const n = inOrder[p.id];
+          return `<button class="prod ${outOf ? 'out' : ''} ${n ? 'has' : ''}" data-p="${p.id}" style="--c:${c?.color || '#64748b'}"><span>${esc(p.name)}</span><b>${money(p.price)}</b>${p.modGroups?.length ? '<i class="pm" aria-label="con opciones">⋯</i>' : ''}${n ? `<em class="pc">${n}</em>` : ''}${outOf ? '<em>Sin insumo</em>' : ''}</button>`;
         }).join('') || '<p class="empty">Sin resultados</p>'}</div>
         </div>
       </section>
@@ -214,6 +248,7 @@ const POS = {
     if (split) {
       const ed = $('.editor', main);
       Split.bind(ed, 'comanda');
+      if (!o.items.length) Split.size(ed, ed.classList.contains('swap') ? 76 : 24);
       $('.menu-pane .products', main).scrollTop = prevMenu;
       const ln = $('#lines', main);
       if (grew) { ln.scrollTop = ln.scrollHeight; ln.lastElementChild?.classList.add('flash'); } else ln.scrollTop = prevLines;
@@ -224,9 +259,24 @@ const POS = {
     const s = $('#psearch', main);
     s.addEventListener('input', () => { POS.search = s.value; const pos = s.selectionStart; App.render(); const n = $('#psearch'); n.focus(); n.setSelectionRange(pos, pos); });
     s.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = $('.prod'); if (first) first.click(); } });
-    $$('[data-cat]', main).forEach((b) => b.addEventListener('click', () => { POS.catFilter = b.dataset.cat || null; POS.search = ''; App.render(); }));
-    $$('[data-p]', main).forEach((b) => b.addEventListener('click', () => POS.addProduct(Store.byId('products', b.dataset.p))));
-    $$('[data-line]', main).forEach((b) => b.addEventListener('click', () => { POS.selLine = POS.selLine === b.dataset.line ? null : b.dataset.line; App.render(); }));
+    $$('[data-cat]', main).forEach((b) => b.addEventListener('click', () => { POS.catFilter = b.dataset.cat || null; POS.search = ''; App.render(); $('.menu-pane .products')?.scrollTo(0, 0); }));
+    $$('[data-p]', main).forEach((b) => {
+      let t = null, long = false;
+      b.addEventListener('pointerdown', () => { long = false; t = setTimeout(() => { long = true; navigator.vibrate?.(15); POS.addProduct(Store.byId('products', b.dataset.p), { ask: true }); }, 480); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t)));
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      b.addEventListener('click', () => { if (long) return; POS.addProduct(Store.byId('products', b.dataset.p)); });
+    });
+    $$('[data-line]', main).forEach((b) => b.addEventListener('click', (e) => {
+      const qb = e.target.closest('[data-lq]');
+      if (qb) {
+        const i = o.items.find((x) => x.id === b.dataset.line); if (!i || i.sent) return;
+        i.qty += Number(qb.dataset.lq);
+        if (i.qty <= 0) o.items = o.items.filter((x) => x !== i);
+        Store.save(); App.render(); return;
+      }
+      POS.selLine = POS.selLine === b.dataset.line ? null : b.dataset.line; App.render();
+    }));
     POS.bindLineTools(main);
     $('#send', main).addEventListener('click', () => POS.send(o));
     $('#pay', main).addEventListener('click', () => POS.pay(o));
@@ -249,8 +299,8 @@ const POS = {
       + (i.promo ? ` <em class="st promo">${esc(i.promo.name)}</em>` : '')
       + (i.courtesy ? ' <em class="st promo">Cortesía</em>' : '') + (i.disc ? ` <em class="st promo">-${i.disc}%</em>` : '');
     return `<div class="line ${i.cancelled ? 'cancelled' : ''} ${POS.selLine === i.id ? 'sel' : ''}" data-line="${i.id}">
-      <span class="q">${i.qty}</span>
-      <div class="d"><b>${esc(i.name)}</b>${i.mods?.length ? `<small>${i.mods.map((m) => esc(m.name) + (m.price ? ` +${money(m.price)}` : '')).join(', ')}</small>` : ''}${i.notes ? `<small class="note">“${esc(i.notes)}”</small>` : ''}${i.seat ? `<small>Comensal ${i.seat}</small>` : ''}${st}</div>
+      ${!i.sent && !i.cancelled ? `<span class="qx"><button data-lq="-1" aria-label="Uno menos">−</button><b>${i.qty}</b><button data-lq="1" aria-label="Uno más">+</button></span>` : `<span class="q">${i.qty}</span>`}
+      <div class="d"><b>${esc(i.name)}</b>${i.mods?.length ? `<small>${esc(modsText(i.mods, true))}</small>` : ''}${i.notes ? `<small class="note">“${esc(i.notes)}”</small>` : ''}${i.seat ? `<small>Comensal ${i.seat}</small>` : ''}${st}</div>
       <span class="a">${Calc.lineTotal(i) !== Calc.lineGross(i) && !i.cancelled ? `<s>${money(Calc.lineGross(i))}</s><br>` : ''}${money(i.cancelled ? Calc.lineGross(i) : Calc.lineTotal(i))}</span></div>`;
   },
 
@@ -260,7 +310,7 @@ const POS = {
     return `<div class="linetools">
       ${!i.sent ? '<button class="btn sm" data-lt="minus">−</button><button class="btn sm" data-lt="plus">+</button>' : ''}
       <button class="btn sm" data-lt="note">Nota</button>
-      ${!i.sent && Store.byId('products', i.productId)?.modGroups?.length ? '<button class="btn sm" data-lt="mods">Modificadores</button>' : ''}
+      ${!i.sent && Store.byId('products', i.productId)?.modGroups?.length ? '<button class="btn sm" data-lt="mods">Cambiar opciones</button>' : ''}<button class="btn sm" data-lt="dup">Repetir</button>
       <button class="btn sm" data-lt="seat">Comensal</button>
       ${Store.db.config.courses && (!i.sent || i.kds === 'retenido') ? '<button class="btn sm" data-lt="course">Tiempo</button>' : ''}
       <button class="btn sm" data-lt="disc">Desc. %</button>
@@ -277,10 +327,11 @@ const POS = {
       const act = b.dataset.lt;
       if (act === 'plus') i.qty += 1;
       if (act === 'minus') { i.qty -= 1; if (i.qty <= 0) { o.items = o.items.filter((x) => x !== i); POS.selLine = null; } }
-      if (act === 'note') { const n = await UI.prompt('Nota para cocina', 'Ej. sin cebolla, para compartir…', i.notes || ''); if (n === null) return; i.notes = n; }
+      if (act === 'note') { const n = await POS.noteDialog(i.notes || ''); if (n === null) return; i.notes = n; }
       if (act === 'seat') { const n = await UI.prompt('Asignar comensal', `Número de comensal (1–${o.guests})`, i.seat || '', 'number'); if (n === null) return; i.seat = Number(n) || null; }
-      if (act === 'mods') { const mods = await POS.chooseMods(Store.byId('products', i.productId), i.mods); if (!mods) return; i.mods = mods; }
+      if (act === 'mods') { const r = await POS.chooseMods(Store.byId('products', i.productId), i.mods, { qty: i.qty, notes: i.notes || '' }); if (!r) return; Object.assign(i, { mods: r.mods, qty: r.qty, notes: r.notes }); }
       if (act === 'served') i.kds = 'entregado';
+      if (act === 'dup') { o.items.push({ ...i, id: uid('l'), qty: 1, sent: false, kds: null, sentAt: undefined, cancelled: false, courtesy: false, disc: 0, mods: (i.mods || []).map((m) => ({ ...m })) }); POS.selLine = null; }
       if (act === 'course') {
         const v = await UI.form('Tiempo de servicio', [{ key: 'course', label: 'Cuándo sale de cocina', type: 'select', options: [{ value: 0, label: 'Inmediato' }, { value: 1, label: '1er tiempo' }, { value: 2, label: '2º tiempo' }, { value: 3, label: '3er tiempo' }] }], { course: i.course || 0 });
         if (!v) return;
@@ -317,43 +368,123 @@ const POS = {
     const reserved = (o?.items || []).filter((i) => !i.sent && !i.cancelled && i.productId === p.id).reduce((n, i) => n + i.qty, 0);
     return p.limit - reserved;
   },
-  async addProduct(p) {
+  async addProduct(p, opts = {}) {
     const o = POS.order();
     if (POS.available(p, o) <= 0) return UI.toast(`${p.name} está agotado`, 'err');
-    let mods = [];
-    if (p.modGroups?.length) { mods = await POS.chooseMods(p); if (!mods) return; }
+    let mods = [], qty = 1, notes = '';
+    if (p.modGroups?.length || opts.ask) {
+      const r = await POS.chooseMods(p, [], { qty: 1, notes: '' });
+      if (!r) return;
+      ({ mods, qty, notes } = r);
+    }
     const promo = Promo.match(p);
     const course = Store.db.config.courses ? (Store.byId('categories', p.catId)?.course ?? 2) : 0;
-    const same = o.items.find((i) => !i.sent && !i.cancelled && !i.courtesy && !i.disc && i.productId === p.id && !i.notes && i.course === course && (i.promo?.id || null) === (promo?.id || null) && JSON.stringify(i.mods) === JSON.stringify(mods));
-    if (same) same.qty += 1;
+    const same = o.items.find((i) => !i.sent && !i.cancelled && !i.courtesy && !i.disc && i.productId === p.id && (i.notes || '') === notes && i.course === course && (i.promo?.id || null) === (promo?.id || null) && JSON.stringify(i.mods) === JSON.stringify(mods));
+    if (same) same.qty += qty;
     else {
-      const line = { id: uid('l'), productId: p.id, name: p.name, price: p.price, qty: 1, mods, notes: '', sent: false, kds: null, cancelled: false, seat: null, course, promo, disc: 0, courtesy: false };
+      const line = { id: uid('l'), productId: p.id, name: p.name, price: p.price, qty, mods, notes, sent: false, kds: null, cancelled: false, seat: null, course, promo, disc: 0, courtesy: false };
       o.items.push(line);
-      POS.selLine = line.id;
     }
+    POS.selLine = null;
     Store.save(); App.render();
   },
 
-  chooseMods(p, current = []) {
+  /* Hoja de opciones: chips grandes, varias selecciones por grupo, cantidades por opción,
+     notas rápidas y el precio al momento. Devuelve { mods, qty, notes } o null. */
+  chooseMods(p, current = [], extra = null) {
     return new Promise((res) => {
-      const groups = p.modGroups.map((id) => Store.byId('modGroups', id)).filter(Boolean);
-      const isSel = (g, opt) => current.some((m) => m.group === g.id && m.name === opt.name);
-      const body = groups.map((g) => `<fieldset class="modg" data-g="${g.id}" data-min="${g.min}" data-max="${g.max}"><legend>${esc(g.name)} <small>${g.min ? 'obligatorio' : 'opcional'}${g.max > 1 ? ` · hasta ${g.max}` : ''}</small></legend>
-        ${g.options.map((opt, k) => `<label class="opt"><input type="${g.max === 1 ? 'radio' : 'checkbox'}" name="${g.id}" value="${k}" ${isSel(g, opt) ? 'checked' : ''}> ${esc(opt.name)} ${opt.price ? `<small>+${money(opt.price)}</small>` : ''}</label>`).join('')}</fieldset>`).join('');
+      const groups = (p.modGroups || []).map((id) => Store.byId('modGroups', id)).filter(Boolean);
+      const R = Object.fromEntries(groups.map((g) => [g.id, QrCore.rules(p, g)]));
+      // Selección: por grupo, lista ordenada de { name, qty }
+      const sel = Object.fromEntries(groups.map((g) => [g.id, current.filter((m) => m.group === g.id).map((m) => ({ name: m.name, qty: m.qty || 1 }))]));
+      const st = { qty: extra?.qty || 1, notes: extra?.notes || '' };
+      const quick = Store.db.config.quickNotes || [];
+      const count = (gid) => sel[gid].reduce((n, x) => n + x.qty, 0);
+      const priced = () => { try { return groups.flatMap((g) => QrCore.priceGroup(p, g, sel[g.id])); } catch { return null; } };
+      const unit = () => { const m = priced(); return p.price + (m ? m.reduce((s, x) => s + x.price, 0) : groups.reduce((s, g) => { try { return s; } catch { return s; } }, 0)); };
+      const partial = () => p.price + groups.reduce((s, g) => { let n = 0; const r = R[g.id]; return s + sel[g.id].reduce((t, pk) => { const opt = g.options.find((x) => x.name === pk.name); let v = 0; for (let k = 0; k < pk.qty; k++, n++) v += (opt?.price || 0) + (n >= r.free ? r.extra : 0); return t + v; }, 0); }, 0);
+      const chipHTML = (g, opt, k) => {
+        const pk = sel[g.id].find((x) => x.name === opt.name); const r = R[g.id];
+        if (opt.off) return `<span class="chip off">${esc(opt.name)}<small>agotado</small></span>`;
+        return `<button type="button" class="chip ${pk ? 'on' : ''}" data-g="${g.id}" data-o="${k}" aria-pressed="${pk ? 'true' : 'false'}">${esc(opt.name)}${opt.price ? `<small>+${money(opt.price)}</small>` : ''}${pk && r.repeat ? `<span class="cq"><i data-dec="${g.id}|${k}" role="button" aria-label="Quitar uno">−</i><b>${pk.qty}</b><i data-inc="${g.id}|${k}" role="button" aria-label="Uno más">+</i></span>` : ''}</button>`;
+      };
+      const groupHTML = (g) => {
+        const r = R[g.id]; const n = count(g.id); const ok = n >= r.min && (!r.max || n <= r.max);
+        const extraTxt = r.extra && r.free !== Infinity ? ` · ${r.free ? `${r.free} incluido${r.free > 1 ? 's' : ''}, ` : ''}extra +${money(r.extra)}` : '';
+        return `<section class="mgp ${r.min && !ok ? 'need' : ''}" data-mg="${g.id}"><h4>${esc(g.name)} <span class="lim ${ok && r.min ? 'ok' : ''}">${QrCore.limitText(r)}${extraTxt}</span>${r.max !== 1 ? `<span class="cnt">${n}${r.max ? '/' + r.max : ''}</span>` : ''}</h4>
+          <div class="chips">${g.options.map((opt, k) => chipHTML(g, opt, k)).join('')}</div></section>`;
+      };
+      const body = `<div class="picker">
+        ${groups.map(groupHTML).join('')}
+        <section class="mgp"><h4>Notas para cocina</h4>
+          ${quick.length ? `<div class="chips qn">${quick.map((t) => `<button type="button" class="chip sm ${st.notes.split(', ').includes(t) ? 'on' : ''}" data-qn="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+          <input class="pk-note" placeholder="Otra indicación…" value="${esc(st.notes)}" maxlength="120"></section>
+        </div>`;
       let out = null;
-      UI.modal({ title: p.name, body, onClose: () => res(out), actions: [
+      const m = UI.modal({ title: `${p.name} · ${money(p.price)}`, body, onClose: () => res(out), actions: [
         { label: 'Cancelar' },
-        { label: 'Agregar', kind: 'primary', onClick: (w) => {
-          const sel = [];
-          for (const g of groups) {
-            const chosen = $$(`[name="${g.id}"]:checked`, w).map((x) => g.options[Number(x.value)]);
-            if (chosen.length < g.min) { UI.toast(`Elige ${g.name}`, 'err'); return false; }
-            if (chosen.length > g.max) { UI.toast(`Máximo ${g.max} en ${g.name}`, 'err'); return false; }
-            chosen.forEach((c) => sel.push({ group: g.id, name: c.name, price: c.price || 0, ...(c.productId ? { productId: c.productId } : {}) }));
-          }
-          out = sel;
+        { label: 'Agregar', kind: 'primary', onClick: () => {
+          const bad = groups.find((g) => { const n = count(g.id), r = R[g.id]; return n < r.min || (r.max && n > r.max); });
+          if (bad) { UI.toast(`${bad.name}: ${QrCore.limitText(R[bad.id]).toLowerCase()}`, 'err'); m.el.querySelector(`[data-mg="${bad.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+          const mods = priced(); if (!mods) return false;
+          out = { mods, qty: st.qty, notes: st.notes.trim() };
         } },
       ] });
+      m.el.classList.add('sheet-picker');
+      const foot = m.el.querySelector('footer');
+      foot.insertAdjacentHTML('afterbegin', `<div class="qstep" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><b id="pk-q">${st.qty}</b><button type="button" data-q="1" aria-label="Más">+</button></div>`);
+      const addBtn = foot.querySelector('.primary');
+      const refresh = (focusG) => {
+        groups.forEach((g) => { const el = m.el.querySelector(`[data-mg="${g.id}"]`); el.outerHTML = groupHTML(g); });
+        bindChips();
+        $('#pk-q', m.el).textContent = st.qty;
+        addBtn.textContent = `Agregar ${st.qty > 1 ? st.qty + ' · ' : ''}${money(partial() * st.qty)}`;
+        if (focusG) {
+          const g = groups.find((x) => x.id === focusG); const r = R[focusG];
+          if (r.max === 1 || (r.max && count(focusG) >= r.max)) {
+            const next = groups.find((x) => groups.indexOf(x) > groups.indexOf(g) && count(x.id) < R[x.id].min);
+            if (next) m.el.querySelector(`[data-mg="${next.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      };
+      const bindChips = () => {
+        $$('.chip[data-g]', m.el).forEach((b) => b.addEventListener('click', (e) => {
+          const g = groups.find((x) => x.id === b.dataset.g); const opt = g.options[Number(b.dataset.o)]; const r = R[g.id]; const list = sel[g.id];
+          const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+          const pk = list.find((x) => x.name === opt.name);
+          if (inc && pk) { if (r.max && count(g.id) >= r.max) return UI.toast(`Máximo ${r.max} en ${g.name}`, 'err'); pk.qty++; }
+          else if (dec && pk) { pk.qty--; if (!pk.qty) list.splice(list.indexOf(pk), 1); }
+          else if (pk) list.splice(list.indexOf(pk), 1);
+          else if (r.max === 1) { list.length = 0; list.push({ name: opt.name, qty: 1 }); }
+          else { if (r.max && count(g.id) >= r.max) return UI.toast(`Máximo ${r.max} en ${g.name}. Quita uno primero.`, 'err'); list.push({ name: opt.name, qty: 1 }); }
+          refresh(g.id);
+        }));
+      };
+      $$('[data-q]', foot).forEach((b) => b.addEventListener('click', () => { st.qty = Math.max(1, Math.min(50, st.qty + Number(b.dataset.q))); refresh(); }));
+      const note = $('.pk-note', m.el);
+      note.addEventListener('input', () => { st.notes = note.value; });
+      $$('[data-qn]', m.el).forEach((b) => b.addEventListener('click', () => {
+        const t = b.dataset.qn; const parts = st.notes.split(',').map((x) => x.trim()).filter(Boolean);
+        const i = parts.indexOf(t); if (i >= 0) parts.splice(i, 1); else parts.push(t);
+        st.notes = parts.join(', '); note.value = st.notes; b.classList.toggle('on', i < 0);
+      }));
+      refresh();
+    });
+  },
+
+  /* Nota con atajos: toca «sin cebolla», «bien dorada»… o escribe. */
+  noteDialog(current = '') {
+    return new Promise((res) => {
+      const quick = Store.db.config.quickNotes || [];
+      let val = current; let out = null;
+      const m = UI.modal({ title: 'Nota para cocina', body: `${quick.length ? `<div class="chips qn">${quick.map((t) => `<button type="button" class="chip sm ${current.split(', ').includes(t) ? 'on' : ''}" data-qn="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}<label class="fld">Indicación<input id="nd-in" value="${esc(current)}" maxlength="120" placeholder="Ej. sin cebolla"></label>`, onClose: () => res(out), actions: [
+        { label: 'Cancelar' }, { label: 'Guardar', kind: 'primary', onClick: () => { out = $('#nd-in', m.el).value.trim(); } }] });
+      const inp = $('#nd-in', m.el);
+      $$('[data-qn]', m.el).forEach((b) => b.addEventListener('click', () => {
+        const parts = inp.value.split(',').map((x) => x.trim()).filter(Boolean); const t = b.dataset.qn; const i = parts.indexOf(t);
+        if (i >= 0) parts.splice(i, 1); else parts.push(t); inp.value = parts.join(', '); b.classList.toggle('on', i < 0);
+      }));
+      val = inp.value;
     });
   },
 
@@ -401,7 +532,7 @@ const POS = {
     const by = {};
     items.forEach((i) => { (by[i.station] = by[i.station] || []).push(i); });
     UI.printHTML(Object.entries(by).map(([st, list]) => `<div class="tk"><h3>${esc(st.toUpperCase())}</h3><p><b>${esc(POS.tableLabel(o))}</b> · Folio ${o.folio}<br>${fmtDateTime(nowISO())} · ${esc(Store.byId('users', o.waiterId)?.name || '')}</p>
-      <table>${list.map((i) => `<tr><td><b>${i.qty}</b></td><td><b>${esc(i.name)}</b>${i.mods?.length ? `<br>${i.mods.map((m) => esc(m.name)).join(', ')}` : ''}${i.notes ? `<br>** ${esc(i.notes)} **` : ''}</td></tr>`).join('')}</table></div>`).join('<div style="page-break-after:always"></div>'));
+      <table>${list.map((i) => `<tr><td><b>${i.qty}</b></td><td><b>${esc(i.name)}</b>${i.mods?.length ? `<br>${i.mods.map((m) => esc(modName(m))).join(', ')}` : ''}${i.notes ? `<br>** ${esc(i.notes)} **` : ''}</td></tr>`).join('')}</table></div>`).join('<div style="page-break-after:always"></div>'));
   },
 
   async authorize(reason) {
@@ -600,7 +731,7 @@ const POS = {
     return `<div class="tk"><h3>${esc(c.businessName)}</h3><p>${esc(c.address)}<br>RFC ${esc(c.rfc)} · Tel. ${esc(c.phone)}</p>
       <p><b>${pre ? 'PRECUENTA' : 'TICKET DE VENTA'}</b><br>Folio ${o.folio} · ${esc(POS.tableLabel(o))}<br>${fmtDateTime(o.closedAt || nowISO())} · Atendió: ${esc(w?.name || '')}</p>
       ${o.customer?.address ? `<p>Entregar en: ${esc(o.customer.address)}<br>Tel. ${esc(o.customer.phone || '')}</p>` : ''}
-      <table>${o.items.filter((i) => !i.cancelled).map((i) => `<tr><td>${i.qty}</td><td>${esc(i.name)}${i.mods?.length ? `<br><small>${i.mods.map((m) => esc(m.name)).join(', ')}</small>` : ''}</td><td class="r">${money(Calc.lineTotal(i))}</td></tr>`).join('')}</table>
+      <table>${o.items.filter((i) => !i.cancelled).map((i) => `<tr><td>${i.qty}</td><td>${esc(i.name)}${i.mods?.length ? `<br><small>${i.mods.map((m) => esc(modName(m))).join(', ')}</small>` : ''}</td><td class="r">${money(Calc.lineTotal(i))}</td></tr>`).join('')}</table>
       <hr><table>
         <tr><td>Subtotal</td><td class="r">${money(Calc.subtotal(o))}</td></tr>
         ${o.discount?.value ? `<tr><td>Descuento</td><td class="r">-${money(Calc.discountAmount(o))}</td></tr>` : ''}

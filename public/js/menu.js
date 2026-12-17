@@ -71,7 +71,7 @@
     const groups = p.modGroups.map((id) => data.modGroups.find((g) => g.id === id)).filter(Boolean);
     let qty = 1;
     sheet(`<h3>${esc(p.name)}</h3><div>${money(p.price)}</div>
-      ${groups.map((g) => `<fieldset data-g="${esc(g.id)}"><legend>${esc(g.name)} <small>${g.min ? '(obligatorio)' : '(opcional)'}${g.max > 1 ? ` · hasta ${g.max}` : ''}</small></legend>${g.options.map((o, k) => `<label class="opt"><input type="${g.max === 1 ? 'radio' : 'checkbox'}" name="${esc(g.id)}" value="${k}" style="width:auto"> ${esc(o.name)} ${o.price ? `<small>+${money(o.price)}</small>` : ''}</label>`).join('')}</fieldset>`).join('')}
+      ${groups.map((g) => { const r = QrCore.rules(p, g); return `<fieldset data-g="${esc(g.id)}"><legend>${esc(g.name)} <small>(${QrCore.limitText(r).toLowerCase()}${r.extra && r.free !== Infinity ? ` · extra +${money(r.extra)}` : ''})</small></legend>${g.options.map((o, k) => `<label class="opt"><input type="${r.max === 1 ? 'radio' : 'checkbox'}" name="${esc(g.id)}" value="${k}" style="width:auto"> ${esc(o.name)} ${o.price ? `<small>+${money(o.price)}</small>` : ''}</label>`).join('')}</fieldset>`; }).join('')}
       <textarea id="nt" rows="2" maxlength="120" placeholder="Indicaciones (sin cebolla, término…)"></textarea>
       <div class="qty"><button id="mn" aria-label="Menos">−</button><b id="q">1</b><button id="pl" aria-label="Más">+</button></div>
       <button class="primary" id="ok">Agregar</button><button class="ghost" id="cx">Cancelar</button>`);
@@ -81,10 +81,8 @@
     $('#ok').onclick = () => {
       const mods = [];
       for (const g of groups) {
-        const chosen = [...document.querySelectorAll(`[name="${CSS.escape(g.id)}"]:checked`)].map((x) => g.options[Number(x.value)]);
-        if (chosen.length < g.min) return toast(`Elige ${g.name}`, true);
-        if (chosen.length > g.max) return toast(`Máximo ${g.max} en ${g.name}`, true);
-        chosen.forEach((o) => mods.push({ group: g.id, name: o.name, price: o.price || 0 }));
+        const picks = [...document.querySelectorAll(`[name="${CSS.escape(g.id)}"]:checked`)].map((x) => ({ name: g.options[Number(x.value)].name, qty: 1 }));
+        try { mods.push(...QrCore.priceGroup(p, g, picks)); } catch (e) { return toast(e.message, true); }
       }
       const pr = promoFor(p);
       cart.push({ productId: p.id, name: p.name, price: p.price, qty, mods, notes: $('#nt').value.trim(), promo: pr ? { type: pr.type, value: pr.value, name: pr.name } : null });
@@ -99,7 +97,7 @@
   }
 
   function openCart() {
-    sheet(`<h3>Tu pedido</h3>${cart.map((i, k) => `<div class="line"><span>${i.qty}× ${esc(i.name)}${i.mods.length ? `<small>${i.mods.map((m) => esc(m.name)).join(', ')}</small>` : ''}${i.notes ? `<small>“${esc(i.notes)}”</small>` : ''}${i.promo ? `<small style="color:var(--ok)">${esc(i.promo.name)}</small>` : ''}</span><span class="row"><b>${money(lineTotal(i))}</b><button class="ghost" style="width:auto;margin:0;padding:0 12px" data-rm="${k}" aria-label="Quitar">✕</button></span></div>`).join('')}
+    sheet(`<h3>Tu pedido</h3>${cart.map((i, k) => `<div class="line"><span>${i.qty}× ${esc(i.name)}${i.mods.length ? `<small>${i.mods.map((m) => esc(QrCore.modName(m))).join(', ')}</small>` : ''}${i.notes ? `<small>“${esc(i.notes)}”</small>` : ''}${i.promo ? `<small style="color:var(--ok)">${esc(i.promo.name)}</small>` : ''}</span><span class="row"><b>${money(lineTotal(i))}</b><button class="ghost" style="width:auto;margin:0;padding:0 12px" data-rm="${k}" aria-label="Quitar">✕</button></span></div>`).join('')}
       <div class="line"><b>Total estimado</b><b>${money(cart.reduce((s, i) => s + lineTotal(i), 0))}</b></div>
       <input id="nm" maxlength="40" placeholder="Tu nombre (opcional)" style="margin-top:12px">
       <button class="primary" id="send">Enviar pedido al mesero</button><button class="ghost" id="cx">Seguir viendo el menú</button>`);
