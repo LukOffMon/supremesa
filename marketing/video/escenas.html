@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#17140F;font-family:Figtree,system-ui,sans-serif;color:#FFF8EC}
+#v{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(120% 70% at 50% 30%,#2a2418 0%,#17140F 60%)}
+.s{position:absolute;inset:0;opacity:0}
+.abs{position:absolute}
+.c{left:0;right:0;text-align:center}
+h1{font-weight:900;letter-spacing:-2px;line-height:1.02}
+.maiz{color:#F5B301}.chile{color:#D9381E}
+/* subtítulos */
+#cap{position:absolute;left:60px;right:60px;bottom:130px;background:#17140Fd9;border-radius:30px;padding:22px 26px;text-align:center;font-size:52px;font-weight:800;line-height:1.15;text-shadow:0 4px 18px #000c}
+#cap b{color:#F5B301}
+/* grano y viñeta */
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 90% at 50% 45%,transparent 55%,#0009 100%)}
+/* escena 1 */
+.slip{position:absolute;width:250px;height:300px;background:#fffaf0;color:#3a342a;border-radius:6px;padding:22px;font:600 30px/1.35 'Courier New',monospace;box-shadow:0 20px 40px #0008}
+.slip:after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:14px;background:linear-gradient(-45deg,transparent 33%,#fffaf0 33% 66%,transparent 66%);background-size:16px 28px}
+.xbig{font-size:300px;font-weight:900;color:#D9381E}
+/* teléfono */
+.phone{position:absolute;width:560px;height:1120px;border-radius:78px;background:#0c0a07;padding:22px;box-shadow:0 60px 120px #000c,0 0 0 4px #3a342a inset}
+.scr{width:100%;height:100%;border-radius:58px;background:#141824;overflow:hidden;position:relative;font-size:26px}
+.top{height:110px;padding:34px 34px 0;font-weight:800;font-size:34px;display:flex;justify-content:space-between}
+.pa{margin:0 20px;background:#1b2132;border-radius:26px;padding:16px 22px;height:290px}
+.ln{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2c3550;font-weight:600}
+.ln b{color:#F5B301}
+.grip{margin:14px 20px;background:#F5B301;color:#17140F;border-radius:22px;padding:16px;font-weight:800;text-align:center;font-size:25px}
+.pb{margin:0 20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pr{background:#1b2132;border-radius:20px;padding:16px 14px;height:118px;font-weight:700;font-size:23px;border-left:6px solid #f59e0b;display:flex;flex-direction:column;justify-content:space-between}
+.pr b{color:#F5B301}
+.abar{position:absolute;left:20px;right:20px;bottom:26px;display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.abar div{border-radius:22px;padding:22px 0;text-align:center;font-weight:800;font-size:27px}
+/* hoja de opciones */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:820px;background:#1b2132;border-radius:44px 44px 0 0;padding:34px 28px;box-shadow:0 -30px 60px #0009}
+.sheet h3{font-size:36px;margin-bottom:8px}
+.lim{display:inline-block;font-size:22px;padding:6px 14px;border-radius:999px;background:#2c3550;color:#a9b4cc;margin:14px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{padding:18px 22px;border-radius:20px;border:3px solid #2c3550;font-weight:700;font-size:27px;background:#141824}
+.chip.on{border-color:#F5B301;background:#3d3420}
+.chip.on:before{content:"✓ ";color:#F5B301}
+.add{position:absolute;left:28px;right:28px;bottom:30px;background:#F5B301;color:#17140F;font-weight:900;font-size:36px;text-align:center;border-radius:26px;padding:26px 0}
+.finger{position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffffffcc 0 28%,#ffffff44 30% 60%,transparent 62%);pointer-events:none}
+/* cocina */
+.tab{position:absolute;width:820px;height:560px;border-radius:44px;background:#0c0a07;padding:20px;box-shadow:0 50px 100px #000c}
+.tab .in{width:100%;height:100%;border-radius:28px;background:#141824;padding:30px 34px}
+.tk{background:#1b2132;border-radius:24px;padding:24px 28px;border-top:10px solid #38bdf8}
+.tk h4{font-size:38px;display:flex;justify-content:space-between}
+.tk p{font-size:30px;margin-top:12px;font-weight:700}
+.tk small{display:block;font-size:24px;color:#a9b4cc;font-weight:600}
+.badge{position:absolute;background:#22c55e;color:#06210f;font-weight:900;border-radius:999px;padding:18px 34px;font-size:46px;box-shadow:0 20px 40px #0008}
+/* tarjetas */
+.card{position:absolute;left:90px;right:90px;height:250px;background:#211d15;border:2px solid #3a342a;border-radius:40px;padding:36px 44px;display:flex;align-items:center;gap:36px}
+.card .ic{width:150px;height:150px;border-radius:36px;display:grid;place-items:center;font-size:84px;flex:none}
+.card h2{font-size:54px;font-weight:900;line-height:1.05}
+.card p{font-size:32px;color:#cfc4ae;margin-top:8px;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px}
+.bars i{display:block;width:22px;background:#F5B301;border-radius:6px 6px 0 0}
+/* comparativa */
+.cmp{position:absolute;left:70px;right:70px;border-radius:40px;overflow:hidden;border:2px solid #3a342a}
+.row{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;font-size:40px;font-weight:800;border-top:2px solid #3a342a;height:170px}
+.row div{padding:0 26px;text-align:center}
+.row div:first-child{text-align:left;font-size:36px;color:#cfc4ae}
+.row.hd{background:#211d15;height:130px;border-top:0;font-size:34px}
+.row .no{color:#D9381E}.row .si{color:#22c55e}
+.sup{background:#2a2410}
+/* CTA */
+.cta{position:absolute;left:150px;right:150px;background:#F5B301;color:#17140F;font-weight:900;font-size:50px;text-align:center;border-radius:36px;padding:38px 0;box-shadow:0 30px 70px #f5b30155}
+</style></head>
+<body><div id="v">
+
+<!-- Escena 1: el problema -->
+<section class="s" id="s1">
+  <div class="slip" id="sl1" style="left:120px;top:420px">Mesa 4<br>2 gord.<br>1 ques?<br>s/ceb…</div>
+  <div class="slip" id="sl2" style="left:420px;top:360px">Mesa 7<br>3 tacos<br>agua<br>¿jamaica?</div>
+  <div class="slip" id="sl3" style="left:690px;top:470px">M 2<br>birria<br>mediana<br>+ ???</div>
+  <h1 class="abs c" id="q1" style="top:1050px;font-size:96px">¿Papelitos<br>que se pierden?</h1>
+  <div class="abs c" id="q2" style="top:1330px"><span style="font-size:70px;font-weight:900">Corte de caja: </span><span class="chile" style="font-size:90px;font-weight:900">-$340</span></div>
+</section>
+
+<!-- Escena 2: marca + teléfono -->
+<section class="s" id="s2">
+  <svg id="mark" class="abs" style="left:340px;top:250px" width="400" height="400" viewBox="0 0 512 512">
+    <rect id="tile" width="512" height="512" rx="116" fill="#0c0a07"/>
+    <g fill="none" stroke="#F5B301" stroke-width="50" stroke-linecap="round">
+      <path id="a1" d="M339.1 112.0A96 96 0 1 0 200.9 238.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <path id="a2" d="M172.9 400.0A96 96 0 1 0 311.1 273.4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    </g>
+    <circle id="dot" cx="256" cy="256" r="56" fill="#D9381E"/>
+  </svg>
+  <h1 class="abs c" id="word" style="top:690px;font-size:130px">supremesa</h1>
+  <div class="phone" id="ph2" style="left:260px;top:900px">
+    <div class="scr">
+      <div class="top"><span>Mesa 3</span><span style="color:#F5B301">$190</span></div>
+      <div class="pa"><div class="ln"><span>3 Gordita</span><b>$84</b></div><div class="ln"><span>1 Quesadilla</span><b>$48</b></div><div class="ln"><span>2 Agua ½ L</span><b>$58</b></div></div>
+      <div class="grip">Cuenta · 6 art. · $190</div>
+      <div class="pb"><div class="pr">Gordita<b>$28</b></div><div class="pr">Quesadilla<b>$38</b></div><div class="pr" style="border-color:#ef4444">Taco<b>$22</b></div><div class="pr" style="border-color:#06b6d4">Agua<b>$29</b></div><div class="pr" style="border-color:#dc2626">Birria<b>$110</b></div><div class="pr" style="border-color:#ec4899">Churro<b>$10</b></div></div>
+      <div class="abar"><div style="background:#3a342a">Enviar</div><div style="background:#22c55e;color:#06210f">Cobrar $190</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Escena 3: opciones + cocina -->
+<section class="s" id="s3">
+  <div class="phone" id="ph3" style="left:260px;top:220px">
+    <div class="scr">
+      <div class="top"><span>Mesa 5</span><span style="color:#F5B301">$0</span></div>
+      <div class="pb" style="margin-top:20px"><div class="pr">Gordita<b>$28</b></div><div class="pr" id="qbtn">Quesadilla<b>$38</b></div><div class="pr" style="border-color:#ef4444">Taco<b>$22</b></div></div>
+      <div class="sheet" id="sheet">
+        <h3>Quesadilla</h3>
+        <span class="lim">Guisado · hasta 3</span>
+        <div class="chips"><span class="chip" id="c1">Papas</span><span class="chip" id="c2">Frijoles</span><span class="chip">Rajas</span><span class="chip">Nopales</span></div>
+        <span class="lim">Carne · +$10</span>
+        <div class="chips"><span class="chip" id="c3">Bistec</span><span class="chip">Birria</span><span class="chip">Chorizo</span></div>
+        <div class="add" id="addb">Agregar $38</div>
+      </div>
+      <div class="finger" id="fg"></div>
+    </div>
+  </div>
+  <div class="tab" id="tab" style="left:130px;top:1180px"><div class="in">
+    <div class="tk" id="tk"><h4><span>Mesa 5</span><span style="color:#a9b4cc">0 min</span></h4><p>1× Quesadilla<small>Papas, Frijoles, Bistec</small></p></div>
+  </div></div>
+  <div class="badge" id="b2" style="left:640px;top:1110px">⚡ 2 s</div>
+</section>
+
+<!-- Escena 4: cobro, corte, casa, sin internet -->
+<section class="s" id="s4">
+  <h1 class="abs c" id="h4" style="top:180px;font-size:88px">Todo el turno,<br><span class="maiz">en una app</span></h1>
+  <div class="card" id="k1" style="top:480px"><div class="ic" style="background:#22c55e22">💳</div><div><h2>Cobras</h2><p>Efectivo, tarjeta y propina</p></div></div>
+  <div class="card" id="k2" style="top:770px"><div class="ic" style="background:#F5B30122">🧾</div><div><h2>Corte: <span style="color:#22c55e">$0.00</span></h2><p>de diferencia</p></div></div>
+  <div class="card" id="k3" style="top:1060px"><div class="ic" style="background:#38bdf822">🏠</div><div style="flex:1"><h2>Ventas desde casa</h2><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <div class="card" id="k4" style="top:1350px"><div class="ic" style="background:#D9381E22">📶</div><div><h2>¿Sin internet?</h2><p>Sigue funcionando</p></div></div>
+</section>
+
+<!-- Escena 5: comparativa -->
+<section class="s" id="s5">
+  <h1 class="abs c" style="top:300px;font-size:86px" id="h5">Lo que <span class="chile">no</span> vas a pagar</h1>
+  <div class="cmp" style="top:560px" id="cmp">
+    <div class="row hd"><div></div><div>Otros</div><div class="maiz">Supremesa</div></div>
+    <div class="row" id="r1"><div>Servidor</div><div class="no">$$$</div><div class="si sup">$0</div></div>
+    <div class="row" id="r2"><div>Licencia por equipo</div><div class="no">$$$</div><div class="si sup">$0</div></div>
+    <div class="row" id="r3"><div>Celular del mesero</div><div class="no">✗</div><div class="si sup">✓</div></div>
+  </div>
+</section>
+
+<!-- Escena 6: llamado -->
+<section class="s" id="s6">
+  <svg id="mark6" class="abs" style="left:390px;top:330px" width="300" height="300" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#0c0a07"/><g fill="none" stroke="#F5B301" stroke-width="50" stroke-linecap="round"><path d="M339.1 112.0A96 96 0 1 0 200.9 238.6"/><path d="M172.9 400.0A96 96 0 1 0 311.1 273.4"/></g><circle cx="256" cy="256" r="56" fill="#D9381E"/></svg>
+  <h1 class="abs c" id="w6" style="top:690px;font-size:120px">supremesa</h1>
+  <div class="abs c" id="t6" style="top:860px;font-size:58px;font-weight:800;color:#cfc4ae">Pruébalo hoy, <span class="maiz">gratis</span>,<br>con tu propio menú</div>
+  <div class="cta" id="cta" style="top:1120px">Pide tu demo</div>
+  <div class="abs c" id="url" style="top:1300px;font-size:38px;font-weight:700;color:#a9b4cc">lukoffmon.github.io/supremesa</div>
+</section>
+
+<div id="vig"></div>
+<div id="cap"></div>
+</div>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eb = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const $ = (id) => document.getElementById(id);
+const S = [[0, 5.0], [5.0, 11.0], [11.0, 16.75], [16.75, 22.2], [22.2, 25.55], [25.55, 30.1]];
+const CAPS = [[0.25, 4.8, '¿Papelitos que se pierden?<br>¿Corte que <b>no cuadra</b>?'], [5.1, 10.82, 'El celular de cada mesero<br>se vuelve <b>comanda</b>'], [11.12, 16.57, 'Papas, frijoles y bistec<br>en un toque · <b>2 s a cocina</b>'], [16.87, 22.05, 'Cobro, corte y ventas<br><b>aunque se vaya el internet</b>'], [22.35, 25.39, 'Sin servidor.<br><b>Sin licencia por equipo.</b>'], [25.69, 30, '']];
+function scene(id, t, i) {
+  const [a, b] = S[i]; const el = $(id);
+  const fin = p(t, a, a + 0.35), fout = i === S.length - 1 ? 0 : p(t, b - 0.3, b);
+  const on = t >= a - 0.01 && t < b;
+  el.style.opacity = on ? Math.min(eo(fin), 1 - fout) : 0;
+  el.style.transform = `scale(${1 + 0.04 * (1 - eo(fin)) + 0.03 * fout})`;
+  return t - a;
+}
+function tr(id, x = 0, y = 0, s = 1, r = 0, o = 1) { const e = $(id); e.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`; e.style.opacity = o; }
+function render(t) {
+  // 1
+  let u = scene('s1', t, 0);
+  [['sl1', -8, 0.1], ['sl2', 6, 0.3], ['sl3', -4, 0.5]].forEach(([id, r, d], k) => {
+    const k1 = eo(p(u, d, d + 0.6)); const fall = Math.max(0, u - 3.2);
+    tr(id, Math.sin(u * 3 + k) * 6, -500 * (1 - k1) + fall * fall * 300, 1, r + Math.sin(u * 2 + k) * 4 + fall * 20 * (k - 1), k1);
+  });
+  tr('q1', 0, 60 * (1 - eo(p(u, 0.4, 1.0))), 1, 0, eo(p(u, 0.4, 1.0)));
+  const sh = u > 2.6 && u < 3.3 ? Math.sin(u * 60) * 10 : 0;
+  tr('q2', sh, 60 * (1 - eo(p(u, 2.4, 2.9))), 1, 0, eo(p(u, 2.4, 2.9)));
+  // 2
+  u = scene('s2', t, 1);
+  $('a1').setAttribute('stroke-dashoffset', 1 - eo(p(u, 0.1, 0.7)));
+  $('a2').setAttribute('stroke-dashoffset', 1 - eo(p(u, 0.3, 0.9)));
+  const ds = eb(p(u, 0.8, 1.2)); $('dot').setAttribute('r', 56 * ds);
+  tr('mark', 0, 0, 0.8 + 0.2 * eo(p(u, 0, 0.6)));
+  tr('word', 0, 40 * (1 - eo(p(u, 0.9, 1.4))), 1, 0, eo(p(u, 0.9, 1.4)));
+  tr('ph2', 0, 900 * (1 - eo(p(u, 1.6, 2.4))), 1, 0, 1);
+  // 3
+  u = scene('s3', t, 2); const T = 11.0;
+  const sheetIn = eo(p(t, T + 0.0, T + 0.35));
+  $('sheet').style.transform = `translateY(${(1 - sheetIn) * 820}px)`;
+  const taps = [['c1', 11.35], ['c2', 12.0], ['c3', 12.75]];
+  taps.forEach(([id, at]) => $(id).classList.toggle('on', t >= at));
+  const price = 38 + (t >= 12.75 ? 10 : 0);
+  $('addb').textContent = `Agregar $${price}`;
+  const fpos = [[150, 520, 11.15, 11.35], [300, 520, 11.8, 12.0], [120, 700, 12.55, 12.75], [260, 1010, 13.5, 13.7]];
+  let fx = 260, fy = 1200, fo = 0;
+  for (const [x, y, a, b] of fpos) { if (t >= a - 0.25) { const k = eo(p(t, a - 0.25, a)); fx = fx + (x - fx) * k; fy = fy + (y - fy) * k; fo = 1; } }
+  if (t > 13.9) fo = 1 - p(t, 13.9, 14.1);
+  const press = fpos.some(([, , a, b]) => t > b - 0.04 && t < b + 0.12);
+  tr('fg', fx - 55, fy - 55, press ? 0.8 : 1, 0, fo);
+  $('addb').style.transform = `scale(${t > 13.66 && t < 13.85 ? 0.95 : 1})`;
+  const fly = eo(p(t, 14.3, 15.3));
+  tr('ph3', 0, -40 * fly, 1 - 0.12 * fly);
+  tr('tab', 0, 300 * (1 - eo(p(t, 13.9, 14.5))), 1, 0, eo(p(t, 13.9, 14.5)));
+  tr('tk', 0, -200 * (1 - fly), 0.6 + 0.4 * fly, 0, fly > 0.02 ? 1 : 0);
+  tr('b2', 0, 0, eb(p(t, 15.4, 15.8)), -6, p(t, 15.4, 15.5));
+  // 4
+  u = scene('s4', t, 3);
+  tr('h4', 0, 40 * (1 - eo(p(u, 0.0, 0.5))), 1, 0, eo(p(u, 0, 0.5)));
+  [['k1', 0.25], ['k2', 1.6], ['k3', 2.4], ['k4', 3.7]].forEach(([id, d]) => { const k = eo(p(u, d, d + 0.45)); tr(id, 260 * (1 - k), 0, 0.9 + 0.1 * k, 0, k); });
+  [...$('bars').children].forEach((b, k) => { b.style.height = (30 + [20, 45, 35, 60, 55, 80, 100][k] * eo(p(u, 2.6 + k * 0.08, 3.2 + k * 0.08))) + 'px'; });
+  // 5
+  u = scene('s5', t, 4);
+  tr('h5', 0, 40 * (1 - eo(p(u, 0, 0.4))), 1, 0, eo(p(u, 0, 0.4)));
+  tr('cmp', 0, 80 * (1 - eo(p(u, 0.15, 0.6))), 1, 0, eo(p(u, 0.15, 0.6)));
+  [['r1', 0.7], ['r2', 1.9], ['r3', 2.6]].forEach(([id, d]) => { const k = eb(p(u, d, d + 0.35)); const e = $(id).children[2]; e.style.transform = `scale(${0.4 + 0.6 * k})`; e.style.opacity = p(u, d, d + 0.1); $(id).children[1].style.textDecoration = u > d ? 'line-through' : 'none'; });
+  // 6
+  u = scene('s6', t, 5);
+  tr('mark6', 0, 0, eb(p(u, 0, 0.5)), 0, p(u, 0, 0.2));
+  tr('w6', 0, 30 * (1 - eo(p(u, 0.3, 0.8))), 1, 0, eo(p(u, 0.3, 0.8)));
+  tr('t6', 0, 30 * (1 - eo(p(u, 0.9, 1.5))), 1, 0, eo(p(u, 0.9, 1.5)));
+  tr('cta', 0, 0, (0.7 + 0.3 * eb(p(u, 2.0, 2.5))) * (1 + 0.03 * Math.sin(Math.max(0, u - 2.5) * 6)), 0, p(u, 2.0, 2.2));
+  tr('url', 0, 0, 1, 0, eo(p(u, 2.6, 3.1)));
+  // subtítulos
+  const c = CAPS.find(([a, b]) => t >= a && t < b);
+  const cap = $('cap'); cap.innerHTML = c ? c[2] : '';
+  cap.style.opacity = c && c[2] ? Math.min(eo(p(t, c[0], c[0] + 0.25)), 1 - p(t, c[1] - 0.2, c[1])) : 0;
+  cap.style.transform = `translateY(${c ? 20 * (1 - eo(p(t, c[0], c[0] + 0.25))) : 0}px)`;
+  // movimiento de cámara sutil
+  $('v').style.backgroundPosition = `${50 + Math.sin(t * 0.4) * 10}% ${30 + Math.cos(t * 0.3) * 6}%`;
+}
+window.render = render;
+render(0);
+</script></body></html>
