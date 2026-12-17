@@ -56,7 +56,7 @@ Una vez instalada abre en pantalla completa y sigue funcionando aunque se caiga 
 
 Cómo funciona: cada equipo envía sus cambios a un historial ordenado en Supabase y todos lo aplican igual, así llegan al mismo resultado (folios sin repetir, inventario exacto). Los avisos llegan por Supabase Realtime y, si falla, cada equipo consulta cada 15–30 s. Sin internet cada equipo sigue trabajando y manda sus cambios al volver, aunque se haya recargado. Las tablas están cerradas para la clave pública: todo pasa por funciones que exigen el token del equipo. Un mismo proyecto aloja varios restaurantes o sucursales.
 
-Sitio de presentación, capacitación e instalación (5 escenarios): carpeta `sitio/`, se publica junto con la app con `node construir-web.js`. Menú de ejemplo de una taquería en `demos/las-milpas.json`.
+Sitio de presentación, capacitación e instalación (5 escenarios): carpeta `sitio/`, se publica junto con la app con `node construir-web.js`. Las demos para prospectos viven aparte (ver «Demos para prospectos»).
 
 ## Sincronización
 
@@ -85,3 +85,13 @@ El menú QR es público por diseño (no pide clave): solo expone platillos y pre
 - Plataformas de delivery: se registran a mano con su comisión; no hay conexión automática con Rappi, Uber Eats o DiDi.
 - Terminal bancaria integrada, multisucursal y app de inventario para almacén.
 - Impresión directa ESC/POS a impresoras de red de cocina (hoy se imprime con el diálogo del navegador, ticket de 80 mm, uno por estación si se activa).
+
+## Demos para prospectos
+
+Cada prospecto tiene su página aparte, fuera del sitio oficial y sin enlaces desde él (no se indexa):
+
+| Prospecto | Página | Datos |
+|---|---|---|
+| Las Milpas | `sitio/milpas/` → `/milpas/` | `demos/las-milpas.json` (se genera con `node demos/crear-las-milpas.js`) |
+
+La app carga una demo con `app/?demo=<id>`: menú, mesas, usuarios y ventas de ejemplo marcadas, con las fechas recorridas a hoy. Se borran en Configuración → «Borrar ventas de ejemplo».
