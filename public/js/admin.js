@@ -22,9 +22,10 @@ const Catalog = {
     } else {
       body = `<table class="tbl"><tr><th>Grupo</th><th>Reglas</th><th>Opciones</th><th></th></tr>${db.modGroups.map((g) => `<tr><td>${esc(g.name)}</td><td>${esc(QrCore.limitText(QrCore.rules(null, g)))}${g.repeat ? ' · repetibles' : ''}${g.extra && g.free !== undefined ? ` · ${g.free} incl., extra +${money(g.extra)}` : ''}</td><td>${g.options.map((o) => (o.off ? '<s>' : '') + esc(o.name) + (o.price ? ` (+${money(o.price)})` : '') + (o.off ? '</s>' : '')).join(', ')}</td><td><button class="btn sm" data-em="${g.id}">Editar</button></td></tr>`).join('')}</table>`;
     }
-    main.innerHTML = `<div class="topbar"><h2>Menú</h2><div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${Catalog.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="spacer"></div><button class="btn primary" id="new">+ Nuevo</button></div>${body}`;
+    main.innerHTML = `<div class="topbar"><h2>Menú</h2><div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${Catalog.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="spacer"></div>${Catalog.tab === 'productos' ? '<button class="btn" id="pegar">Pegar lista</button>' : ''}<button class="btn primary" id="new">+ Nuevo</button></div>${body}`;
+    $('#pegar', main)?.addEventListener('click', () => Lista.dialogo());
     $$('[data-tab]', main).forEach((b) => b.addEventListener('click', () => { Catalog.tab = b.dataset.tab; App.render(); }));
-    $('#new', main).addEventListener('click', () => ({ productos: Catalog.editProduct, categorias: Catalog.editCategory, modificadores: Catalog.editMods, promociones: Catalog.editPromo })[Catalog.tab](null));
+    $('#new', main).addEventListener('click', () => (Catalog.tab === 'productos' && !db.categories.length) ? UI.toast('Primero crea una categoría', 'err') : ({ productos: Catalog.editProduct, categorias: Catalog.editCategory, modificadores: Catalog.editMods, promociones: Catalog.editPromo })[Catalog.tab](null));
     $$('[data-epr]', main).forEach((b) => b.addEventListener('click', () => Catalog.editPromo(Store.byId('promotions', b.dataset.epr))));
     $$('[data-lim]', main).forEach((inp) => inp.addEventListener('change', () => { const p = Store.byId('products', inp.dataset.lim); p.limit = inp.value === '' ? null : Math.max(0, Math.round(Number(inp.value))); Store.save(); UI.toast(p.limit === 0 ? `${p.name}: agotado` : p.limit === null ? `${p.name}: sin límite` : `${p.name}: quedan ${p.limit}`); }));
     $$('[data-ep]', main).forEach((b) => b.addEventListener('click', () => Catalog.editProduct(Store.byId('products', b.dataset.ep))));
@@ -297,10 +298,9 @@ const Users = {
 /* ---------- Configuración ---------- */
 const Settings = {
   devicesHTML() {
-    const installed = matchMedia('(display-mode: standalone)').matches;
+    const installed = Instalar.puesta();
     const install = installed ? '<p class="muted">Ya estás usando Supremesa como app instalada.</p>'
-      : App.installEvent ? '<button class="btn primary" id="install">Instalar Supremesa en este equipo</button>'
-      : '<p class="muted">Para instalarla: en Android/Chrome usa el menú ⋮ → <b>Instalar app</b>; en iPhone/Safari usa Compartir → <b>Agregar a inicio</b>; en PC con Chrome o Edge usa el ícono de instalar en la barra de direcciones.</p>';
+      : Sync.mode === 'servidor' && !App.installEvent ? '' : '<button class="btn" id="install">Instalar en este equipo</button>';
     const branches = Object.values(Cloud.saved().list);
     if (Sync.mode === 'nube') {
       const st = { online: 'en línea', offline: 'sin conexión (cada equipo sigue trabajando y manda sus cambios al volver)', revocado: 'este equipo fue desvinculado' }[Sync.status] || Sync.status;
@@ -310,16 +310,44 @@ const Settings = {
         <h4 style="margin-top:14px">Equipos vinculados</h4><div id="devlist"></div>${install}`;
     }
     if (!Sync.enabled) return `<p><b>Modo: solo este equipo.</b> Los datos se guardan en este navegador y funciona sin internet.</p>
-      <p class="muted">Para compartir mesas y cuentas entre varios equipos tienes dos caminos: <b>servidor en la PC de caja</b> (sin internet, misma red wifi: <code>iniciar-windows.bat</code> o <code>./iniciar.sh</code>) o <b>nube</b> (con internet, sin PC encendida, gratis con Supabase).</p>
+      <p class="muted">Para compartir mesas y cuentas entre varios equipos tienes dos caminos: <b>servidor en la PC de caja</b> (funciona sin internet: instala el programa para Windows en la caja) o <b>nube</b> (con internet, sin PC encendida, gratis con Supabase).</p>
       <div class="row gap wrap" style="margin:10px 0"><button class="btn primary" id="connect">Conectar a la nube</button>${branches.length ? branches.map((b) => `<button class="btn" data-branch="${esc(b.local)}">Volver a ${esc(b.nombre)}</button>`).join('') : ''}</div>${install}`;
     const urls = (Sync.info?.urls || []).map((u) => `<code>${esc(u)}</code>`).join('');
     return `<p><b>Modo: servidor compartido.</b> Estado: <span class="sync ${Sync.status}" style="display:inline">${{ online: 'en línea', offline: 'sin conexión (los cambios se guardan y se envían al volver)' }[Sync.status] || Sync.status}</span></p>
-      ${urls ? `<p class="muted">Conecta los celulares de meseros y otras PCs a la misma red wifi y abre:</p><div class="urls">${urls}</div>` : ''}
-      <div class="row gap" style="margin-top:12px"><button class="btn" id="resync">Sincronizar ahora</button></div>${install}`;
+      <p class="muted">Esta PC guarda los datos y los demás equipos se conectan a ella por el wifi del local, con o sin internet.</p>
+      ${urls ? `<p class="muted">Dirección en la red: ${urls}</p>` : ''}
+      <div class="row gap" style="margin-top:12px"><button class="btn primary" id="pairlan">${Icon('qr')} Vincular celular o cocina</button><button class="btn" id="resync">Sincronizar ahora</button></div>${install}`;
+  },
+  /* QR para sumar un equipo al servidor del local: lleva la dirección y la clave. */
+  async pairLan() {
+    let r;
+    try { const x = await fetch('api/clave', { headers: Sync.headers(), cache: 'no-store' }); if (!x.ok) throw new Error(); r = await x.json(); } catch { return UI.toast('No hay conexión con la PC del local', 'err'); }
+    if (!r.urls.length) return UI.toast('Esta PC no está conectada a una red. Conéctala al wifi o al módem del local.', 'err');
+    Store.db.config.vinculo = true; Store.save(false);
+    const link = (u) => `${u}/${r.clave ? '#clave=' + encodeURIComponent(r.clave) : ''}`;
+    const m = UI.modal({ title: 'Vincular celular o cocina', wide: true, body: `<div class="pair"><div class="qr" id="lanqr"></div><div>
+      <ol class="pasos"><li>Conecta el celular o la tableta al wifi del local.</li><li>Escanea este código con la cámara.</li><li>En el menú del navegador elige «Agregar a pantalla de inicio».</li></ol>
+      ${r.urls.length > 1 ? `<label class="fld">Si no abre, prueba otra dirección<select id="lanurl">${r.urls.map((u) => `<option>${esc(u)}</option>`).join('')}</select></label>` : ''}
+      <p class="muted">También puedes escribir <code id="lantxt">${esc(r.urls[0])}</code>${r.clave ? ` y la clave <code>${esc(r.clave)}</code>` : ''}. No la compartas con clientes.</p></div></div>`, actions: [{ label: 'Listo', kind: 'primary' }] });
+    const draw = async (u) => { $('#lantxt', m.el).textContent = u; if (await Cloud.loadQR()) Cloud.drawQR($('#lanqr', m.el), link(u), 220); };
+    $('#lanurl', m.el)?.addEventListener('change', (e) => draw(e.target.value));
+    draw(r.urls[0]);
+  },
+  versionHTML() {
+    return `<p>Versión ${esc(SUPREMESA.version)}${SUPREMESA.build ? `, del ${new Date(SUPREMESA.build * 1000).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}. Se actualiza sola: la versión nueva se descarga en segundo plano y entra cuando nadie está usando el equipo.</p><button class="btn" id="updcheck">Buscar actualización</button>`;
+  },
+  async restaurar(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data.config || !Array.isArray(data.orders) || !Array.isArray(data.users) || !data.users.some((u) => u.active && u.role === 'admin')) throw new Error('formato');
+      if (!(await UI.confirm('Restaurar respaldo', 'Se reemplazarán todos los datos actuales.', 'Restaurar', 'danger'))) return false;
+      Store.db = migrate(data); delete Store.db.config.nuevo; Store.save(); UI.toast('Respaldo restaurado'); return true;
+    } catch { UI.toast('El archivo no es un respaldo válido', 'err'); return false; }
   },
   bindDevices(main) {
     $('#connect', main)?.addEventListener('click', () => Cloud.connectDialog());
     $('#addbranch', main)?.addEventListener('click', () => Cloud.connectDialog());
+    $('#pairlan', main)?.addEventListener('click', () => Settings.pairLan());
     $('#pair', main)?.addEventListener('click', () => Cloud.pairDialog());
     $('#leave', main)?.addEventListener('click', async () => {
       if (!(await UI.confirm('Desconectar este equipo', 'Este equipo deja de sincronizar con la nube. Los datos de la nube no se borran; podrás volver a unirte con un código nuevo.', 'Desconectar', 'danger'))) return;
@@ -355,8 +383,9 @@ const Settings = {
         <div class="span2"><button class="btn primary">Guardar configuración</button></div>
       </form>
       <div class="panel"><h3>Equipos y app</h3>${Settings.devicesHTML()}</div>
+      <div class="panel"><h3>Versión</h3>${Settings.versionHTML()}</div>
       <div class="panel"><h3>Respaldo de datos</h3><p class="muted">La información se guarda en este equipo y funciona sin internet. Descarga respaldos con frecuencia.</p>
-        <div class="row gap"><button class="btn" id="backup">Descargar respaldo</button><label class="btn">Restaurar respaldo<input type="file" id="restore" accept="application/json" hidden></label>${Store.db.orders.some((o) => o.sample) ? '<button class="btn warn" id="clearsample">Borrar ventas de ejemplo</button>' : ''}<button class="btn danger" id="reset">Restablecer datos de demostración</button></div></div>
+        <div class="row gap"><button class="btn" id="backup">Descargar respaldo</button><label class="btn">Restaurar respaldo<input type="file" id="restore" accept="application/json" hidden></label>${Store.db.orders.some((o) => o.sample) ? '<button class="btn warn" id="clearsample">Borrar ventas de ejemplo</button>' : ''}<button class="btn danger" id="reset">Borrar todo y empezar de nuevo</button></div></div>
       <div class="panel"><h3>Menú QR en mesas</h3><p class="muted">Cada mesa tiene su código: el cliente ve el menú con fotos de categoría, precios y promociones, pide desde su celular, llama al mesero o pide la cuenta. El pedido llega a Mesas para que el mesero lo acepte.</p><button class="btn" id="qrsheet">${Icon('qr')} Ver e imprimir códigos QR</button></div>
       <div class="panel"><h3>Facturación electrónica (CFDI 4.0)</h3><p class="muted">Para timbrar facturas se necesita contratar un PAC autorizado por el SAT. Esta versión deja listos los datos de venta (base, IVA y folio) para exportarlos a tu sistema de facturación.</p></div>`;
     $('#cfg', main).addEventListener('submit', (e) => {
@@ -368,20 +397,17 @@ const Settings = {
         channels: (() => { const list = f.channels.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, cm] = l.split('='); const name = n.trim(); const old = c.channels.find((x) => x.name.toLowerCase() === name.toLowerCase()); return { id: old?.id || name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '') || uid('ch'), name, commission: Math.max(0, Number(cm) || 0) }; }); if (!list.some((x) => x.id === 'propio')) list.unshift({ id: 'propio', name: 'Propio', commission: 0 }); return list; })() });
       Store.save(); UI.toast('Configuración guardada');
     });
-    $('#install', main)?.addEventListener('click', async () => { const ev = App.installEvent; if (!ev) return; ev.prompt(); await ev.userChoice; App.installEvent = null; App.render(); });
+    $('#install', main)?.addEventListener('click', () => Instalar.ya());
+    $('#updcheck', main).addEventListener('click', async (e) => {
+      const b = e.target; b.disabled = true; b.textContent = 'Buscando…';
+      try { UI.toast((await Actualiza.buscar(true)) ? 'Hay versión nueva: toca «Actualizar ahora»' : 'Ya tienes la versión más reciente'); } catch { UI.toast('No se pudo buscar: revisa el internet', 'err'); }
+      b.disabled = false; b.textContent = 'Buscar actualización';
+    });
     $('#resync', main)?.addEventListener('click', async () => { UI.toast((await Sync.pull()) ? 'Sincronizado' : 'Sin conexión', Sync.status === 'online' ? 'ok' : 'err'); });
     Settings.bindDevices(main);
     $('#qrsheet', main).addEventListener('click', () => Plus.qrSheet());
-    $('#backup', main).addEventListener('click', () => UI.downloadFile(`supremesa_respaldo_${todayStr()}.json`, JSON.stringify(Store.db, null, 1), 'application/json'));
-    $('#restore', main).addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        if (!data.config || !Array.isArray(data.orders) || !Array.isArray(data.users)) throw new Error('formato');
-        if (!(await UI.confirm('Restaurar respaldo', 'Se reemplazarán todos los datos actuales.', 'Restaurar', 'danger'))) return;
-        Store.db = data; Store.save(); UI.toast('Respaldo restaurado'); App.showLogin();
-      } catch { UI.toast('El archivo no es un respaldo válido', 'err'); }
-    });
+    $('#backup', main).addEventListener('click', () => { c.respaldoAt = nowISO(); Store.save(false); UI.downloadFile(`supremesa_respaldo_${todayStr()}.json`, JSON.stringify(Store.db, null, 1), 'application/json'); });
+    $('#restore', main).addEventListener('change', async (e) => { if (e.target.files[0] && await Settings.restaurar(e.target.files[0])) App.showLogin(); });
     $('#clearsample', main)?.addEventListener('click', async () => {
       if (!(await UI.confirm('Borrar ventas de ejemplo', 'Se quitan las ventas y cortes de ejemplo. Menú, mesas, usuarios e insumos se quedan.', 'Borrar ejemplo', 'danger'))) return;
       Store.db.orders = Store.db.orders.filter((o) => !o.sample);
@@ -390,7 +416,7 @@ const Settings = {
       Store.save(); UI.toast('Ventas de ejemplo borradas'); App.render();
     });
     $('#reset', main).addEventListener('click', async () => {
-      if (!(await UI.confirm('Restablecer', 'Se borrarán ventas, cortes y cambios. Descarga un respaldo antes.', 'Borrar todo', 'danger'))) return;
+      if (!(await UI.confirm('Borrar todo', 'Se borran ventas, cortes, menú, mesas y usuarios. Descarga un respaldo antes.', 'Borrar todo', 'danger'))) return;
       Store.reset(); App.showLogin();
     });
   },

@@ -25,26 +25,35 @@ Comparación con Soft Restaurant y otros sistemas: [COMPARATIVA.md](COMPARATIVA.
 
 Atajos: `Ctrl K` busca mesas, cuentas, platillos y pantallas. Apariencia (oscuro, claro o automático; 6 colores; tamaño grande para pantallas táctiles) desde el ícono de luna.
 
-PINs de demostración: Admin `1234` · Caja `2222` · Mesera `1111` · Cocina `4444` (cámbialos en *Usuarios*).
+La primera vez abre la bienvenida: configurar el restaurante propio (nombre, mesas, lista de precios pegada y PIN), unirse con un código o ver un ejemplo. PIN del ejemplo: Admin `1234`, Caja `2222`, Mesera `1111`, Cocina `4444`.
 
 ## Formas de usarlo
 
 | Modo | Para qué | Cómo |
 |---|---|---|
-| **Un solo equipo** | Probar o un local con una sola caja | Abre `public/index.html` con doble clic. Los datos se guardan en ese navegador. |
-| **Local en red (recomendado)** | PC de caja + celulares de meseros + pantalla de cocina, todos sincronizados | En la PC de caja: Windows → doble clic en `iniciar-windows.bat`; Mac/Linux → `./iniciar.sh`. La ventana muestra una dirección como `http://192.168.1.20:3000`: ábrela en los celulares conectados al mismo wifi. |
-| **Nube (recomendado con internet)** | Caja, meseros, cocina y dueño desde casa, sin PC encendida | App publicada gratis (`node construir-web.js` → sube `web/` a Cloudflare Pages o GitHub Pages) + proyecto gratuito de Supabase con `supabase/supremesa.sql`. Ver «Modo nube». |
-| **Servidor propio en internet** | Alternativa a la nube | Hosting con Node 18+ y `SUPREMESA_CLAVE=tu-clave npm start`, con HTTPS. |
+| **Navegador o app instalada** | Un local con una sola caja, celular o tableta | Abre https://lukoffmon.github.io/supremesa/app/ y toca «Instalar en este equipo». Los datos viven en ese equipo. |
+| **PC de la caja (Windows)** | Caja + celulares + cocina por wifi, con o sin internet | Descarga `Supremesa-Instalar.exe`. En los demás equipos: Configuración → «Vincular celular o cocina» y escanear el QR. |
+| **Nube** | Caja, meseros, cocina y dueño desde casa, sin PC encendida | Proyecto gratuito de Supabase con `supabase/supremesa.sql`. Ver «Modo nube». |
+| **Mac, Linux o servidor propio** | Alternativa técnica | Node.js 20+ y `./iniciar.sh` o `npm start`. No se actualiza solo. |
 
-Requisito para los modos con servidor: [Node.js](https://nodejs.org) 18 o superior. No hace falta `npm install`, porque no tiene dependencias.
+## Instalación y actualizaciones
 
-## Instalar como app
+**App (PWA).** El service worker guarda cada versión completa. La nueva se descarga en segundo plano (al abrir, al volver a la app y cada 30 minutos) y se aplica sola en la pantalla de PIN o tras 10 minutos sin tocarla. Con una cuenta abierta o en la pantalla de cocina solo aparece «Actualizar ahora»; al usarlo regresa a la misma cuenta.
 
-- **Android (Chrome):** menú ⋮ → *Instalar app*.
-- **iPhone (Safari):** Compartir → *Agregar a inicio*.
-- **PC (Chrome/Edge):** ícono de instalar en la barra de direcciones, o *Configuración → Equipos y app → Instalar*.
+**PC con Windows.** Se instala en `%LOCALAPPDATA%\Supremesa` sin permisos de administrador (solo los pide para el Firewall), incluye su propio Node y se enciende con Windows. `arranque.js`:
 
-Una vez instalada abre en pantalla completa y sigue funcionando aunque se caiga el internet o la red.
+- busca versión en `canal/version.json` cada 4 horas, la descarga y comprueba su SHA-256;
+- la aplica al encender o tras 15 minutos sin movimientos, con copia previa en `datos/respaldos/antes-de-actualizar.json`;
+- si la versión nueva no arranca, regresa sola a la anterior y no la vuelve a intentar;
+- si el puerto 3000 está ocupado usa el siguiente. Bitácora: `datos/arranque.log`.
+
+Reinstalar conserva los datos; desinstalar pregunta si se borran. `arranque.js` y Node solo cambian al reinstalar, así que el formato de `canal/` no debe romperse.
+
+El instalador no tiene firma digital: Windows muestra «editor desconocido» la primera vez. Se quita con un certificado de firma de código, que es de pago.
+
+**Construir en Linux:** `./instalador/construir.sh` (necesita `nsis`).
+
+**Celulares por wifi:** como la PC no tiene HTTPS, el navegador no permite service worker: el ícono en la pantalla de inicio es un acceso directo y necesita ver a la PC para abrir.
 
 ## Modo nube (Supabase, gratis)
 
@@ -74,8 +83,7 @@ Sitio de presentación, capacitación e instalación (5 escenarios): carpeta `si
 
 ## Seguridad
 
-Sin `SUPREMESA_CLAVE` cualquier equipo de la red puede conectarse: úsalo así solo en el wifi del restaurante.
-Para internet define siempre la clave y sirve con HTTPS.
+El servidor crea su propia clave (`datos/clave.txt`). La PC donde corre entra directo; los demás equipos la reciben en el QR de vinculación. Así los clientes que usan el wifi para el menú QR no pueden ver ventas ni PIN. Rechaza peticiones de otras páginas web. Para internet define `SUPREMESA_CLAVE` y sirve con HTTPS. `SUPREMESA_ABIERTO=1` quita la clave: solo para pruebas.
 
 El menú QR es público por diseño (no pide clave): solo expone platillos y precios, valida cada pedido y limita a 12 solicitudes por minuto por IP y 5 pendientes por mesa.
 

@@ -21,6 +21,9 @@ const ICONS = {
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
   tema: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
   campana: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  bajar: 'M12 4v11M7 11l5 5 5-5M4 20h16',
+  nube: 'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z',
+  mas: 'M5 6h14M5 12h14M5 18h14',
   reloj: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2',
 };
@@ -29,7 +32,7 @@ const Icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" ar
 /* ---------- Apariencia (por equipo) ---------- */
 const Theme = {
   accents: { ambar: ['#f5b301', '#1a1300'], esmeralda: ['#10b981', '#022c1e'], azul: ['#3b82f6', '#ffffff'], coral: ['#f43f5e', '#ffffff'], violeta: ['#8b5cf6', '#ffffff'], cobre: ['#e07a3f', '#1f0e03'] },
-  get() { const d = { mode: 'dark', accent: 'ambar', size: 'normal', phone: 'split', grid: 'compacta' }; try { return { ...d, ...JSON.parse(localStorage.getItem('supremesa.ui') || '{}') }; } catch { return d; } },
+  get() { const d = { mode: 'light', accent: 'ambar', size: 'normal', phone: 'split', grid: 'compacta' }; try { return { ...d, ...JSON.parse(localStorage.getItem('supremesa.ui') || '{}') }; } catch { return d; } },
   set(patch) { const v = { ...Theme.get(), ...patch }; try { localStorage.setItem('supremesa.ui', JSON.stringify(v)); } catch { /* sin almacenamiento */ } Theme.apply(); },
   apply() {
     const v = Theme.get(), r = document.documentElement;
@@ -39,7 +42,7 @@ const Theme = {
     r.style.setProperty('--accent', a); r.style.setProperty('--accent-ink', ink);
     r.classList.toggle('big', v.size === 'grande');
     r.dataset.grid = v.grid;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0d1321' : '#f5f6fa');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#12382d');
   },
   dialog() {
     const v = Theme.get();
@@ -456,12 +459,13 @@ const Home = {
   render(main) {
     const now = new Date(), today = todayStr(now), lw = new Date(now.getTime() - 7 * 86400000), lwDay = todayStr(lw);
     const hourNow = now.getHours();
-    const paidOn = (day, uptoHour = 24) => Store.db.orders.filter((o) => o.status === 'pagada' && todayStr(new Date(o.closedAt)) === day && new Date(o.closedAt).getHours() < uptoHour);
-    const T = paidOn(today), L = paidOn(lwDay, hourNow + 1);
+    const paidOn = (day) => Store.db.orders.filter((o) => o.status === 'pagada' && todayStr(new Date(o.closedAt)) === day);
+    const min = hourNow * 60 + now.getMinutes();
+    const T = paidOn(today), L = paidOn(lwDay).filter((o) => { const d = new Date(o.closedAt); return d.getHours() * 60 + d.getMinutes() <= min; });
     const sum = (arr) => arr.reduce((s, o) => s + Calc.grandTotal(o), 0);
     const guests = (arr) => arr.reduce((s, o) => s + (o.type === 'mesa' ? o.guests : 1), 0);
-    const delta = (a, b) => b ? Math.round(((a - b) / b) * 100) : null;
-    const chip = (d) => d === null ? '<small class="muted">sin dato previo</small>' : `<small class="${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% vs. ${lw.toLocaleDateString('es-MX', { weekday: 'long' })} pasado</small>`;
+    const delta = (a, b) => b && T.length ? Math.round(((a - b) / b) * 100) : null;
+    const chip = (d) => d === null ? `<small class="muted">${T.length ? 'Sin comparación aún' : 'Aún sin ventas hoy'}</small>` : `<small class="${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% vs. ${lw.toLocaleDateString('es-MX', { weekday: 'long' })} pasado</small>`;
     const sT = sum(T), sL = sum(L);
     const open = Store.db.orders.filter((o) => o.status === 'abierta');
     const occupied = Store.db.tables.filter((t) => POS.openOrdersFor(t.id).length).length;
@@ -482,6 +486,7 @@ const Home = {
     if (slow && slow[1].avg >= 15) insights.push(`Platillo más lento esta semana: ${slow[0]}, ${Math.round(slow[1].avg)} min en promedio.`);
     main.innerHTML = `<div class="topbar"><h2>Hola, ${esc(App.user.name.split(' ')[0])}</h2><span class="pill">${now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</span><div class="spacer"></div>
       <button class="btn" data-go="mesas">Ir a mesas</button><button class="btn primary" id="hnew">+ Para llevar</button></div>
+      ${Primeros.html()}
       <div class="hero"><div><span>Venta de hoy</span><b>${money(sT)}</b>${chip(delta(sT, sL))}</div>
         <div><span>Cuentas</span><b>${T.length}</b>${chip(delta(T.length, L.length))}</div>
         <div><span>Ticket promedio</span><b>${money(T.length ? sT / T.length : 0)}</b>${chip(delta(T.length ? sT / T.length : 0, L.length ? sL / L.length : 0))}</div>
@@ -500,10 +505,13 @@ const Home = {
         <div class="panel"><h3>Lo más vendido hoy</h3>${topList.length ? `<div class="hbars">${topList.map(([n, q]) => `<div><span>${esc(n)}</span><i style="width:${(q / topList[0][1]) * 100}%"></i><b>${q}</b></div>`).join('')}</div>` : '<p class="empty">Sin ventas todavía.</p>'}</div>
       </div>`;
     $$('[data-go]', main).forEach((b) => b.addEventListener('click', () => App.go(b.dataset.go)));
+    Primeros.bind(main);
     $('#hnew', main).addEventListener('click', () => { App.go('llevar'); setTimeout(() => $('#new-llevar')?.click(), 50); });
   },
   alerts(open) {
-    const a = [];
+    const a = [], c = Store.db.config;
+    // En un solo equipo el respaldo es la única copia: recordarlo cada semana.
+    if (Sync.mode === 'local' && !c.demo && App.user.role === 'admin' && Store.db.orders.length && Date.now() - new Date(c.respaldoAt || c.primeros?.at || Store.db.orders[0].openedAt) > 7 * 864e5) a.push({ k: 'warn', t: 'Descarga un respaldo: todo vive solo en este equipo.', go: 'config' });
     if (!App.currentShift()) a.push({ k: 'warn', t: 'La caja está cerrada.', go: 'caja' });
     Plus.pendingRequests().forEach((r) => a.push({ k: 'bad', t: `Mesa ${esc(Store.byId('tables', r.tableId)?.name || '')}: ${{ pedido: 'pedido desde QR', mesero: 'llama al mesero', cuenta: 'pide la cuenta' }[r.kind]}`, go: 'mesas' }));
     Reservas.upcoming(60).forEach((r) => a.push({ k: 'info', t: `Reservación ${esc(r.time)}: ${esc(r.name)} (${r.people})`, go: 'reservas' }));

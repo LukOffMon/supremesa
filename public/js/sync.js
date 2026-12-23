@@ -17,12 +17,16 @@ const Sync = {
   async init() {
     if (Cloud.cfg) { this.enabled = true; this.mode = 'nube'; this.pull = () => Cloud.sync(); return Cloud.start(); }
     if (!/^https?:$/.test(location.protocol)) return;
+    // Enlace del QR de «Vincular celular»: trae la clave del local.
+    const k = location.hash.match(/^#clave=([\w-]{4,64})$/);
+    if (k) { try { localStorage.setItem('supremesa.clave', k[1]); } catch { /* sin almacenamiento */ } history.replaceState(null, '', location.pathname); }
     let info;
     try { const r = await fetch('api/info', { cache: 'no-store' }); if (!r.ok) return; info = await r.json(); } catch { return; }
     if (!info?.supremesa) return;
     this.enabled = true;
     this.mode = 'servidor';
     this.info = info;
+    Actualiza.servidor(info.build);
     // Lo que este equipo guardó sin conexión antes de cerrarse se conserva y se envía.
     const saved = await KV.get('sync.servidor');
     if (saved?.base) { this.base = saved.base; this.rev = saved.rev || 0; }
@@ -39,7 +43,7 @@ const Sync = {
   },
 
   async askKey(msg) {
-    const k = await UI.prompt('Clave del restaurante', msg || 'Este servidor está protegido. Escribe la clave que configuró el administrador.', '', 'password');
+    const k = await UI.prompt('Clave del restaurante', msg || 'En la PC de la caja ve a Configuración, «Vincular celular»: escanea el QR o escribe aquí la clave que aparece.', '', 'password');
     if (k === null) return false;
     try { localStorage.setItem('supremesa.clave', k); } catch { /* sin almacenamiento */ }
     return true;
@@ -72,6 +76,7 @@ const Sync = {
     if (pending) { Patch.apply(Store.db, pending); this.schedulePush(); }
     Store.cache();
     this.persist();
+    if (!App.user && $('.bienvenida') && !Store.db.config.nuevo) return App.showLogin();
     if (typeof App !== 'undefined' && App.user) {
       const fresh = Store.db.users.find((u) => u.id === App.user.id && u.active);
       if (!fresh) return App.showLogin();
@@ -87,6 +92,7 @@ const Sync = {
     this.es = new EventSource('api/events?clave=' + encodeURIComponent(this.clave()));
     this.es.onmessage = (e) => {
       const msg = JSON.parse(e.data);
+      if (msg.build) Actualiza.servidor(msg.build);
       this.setStatus('online');
       this.seen = Math.max(this.seen, msg.rev);
       if (msg.rev > this.rev && !this.pushing) this.pull();

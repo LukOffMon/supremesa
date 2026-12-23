@@ -42,7 +42,7 @@ Leyenda: ✅ sí · ◐ parcial · ✗ no · ≈ no confirmado en las fuentes
 | Buscador universal (Ctrl K) | ✗ | ✗≈ | ✗ | ✗≈ | ✅ |
 | Temas: oscuro, claro, automático, 6 colores, modo táctil grande | ✗≈ | ◐≈ | ◐ | ◐ | ✅ |
 | Licencia / mensualidad | De pago | De pago | Gratis + extras de pago | De pago + hardware | Código propio, sin mensualidad |
-| Instalación | Instalador Windows y soporte | Nube | Nube | Nube + hardware | Un doble clic (Node 18) o abrir el HTML |
+| Instalación | Instalador Windows y soporte | Nube | Nube | Nube + hardware | Navegador, app o instalador de Windows; se actualiza sola |
 
 ## 3. Límites que siguen
 
