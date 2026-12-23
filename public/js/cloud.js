@@ -332,6 +332,7 @@ const Cloud = {
     const link = this.joinLink(r.codigo);
     const m = UI.modal({
       title: 'Vincular otro equipo',
+      onClose: () => { if (!Store.db.config.vinculo) { Store.db.config.vinculo = true; Store.save(); } },
       body: `<div class="pair"><div class="qr" id="pairqr"></div>
         <div><p>Con la cámara del celular o tableta escanea el código, o abre Supremesa en el otro equipo y escribe:</p>
         <p class="paircode">${esc(r.codigo.slice(0, 4))}-${esc(r.codigo.slice(4))}</p>

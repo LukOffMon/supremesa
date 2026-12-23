@@ -182,6 +182,7 @@ const Store = {
     const raw = idb && idb.at >= lsAt ? idb.db : (ls ? JSON.parse(ls) : idb?.db);
     try {
       this.db = migrate(raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : seedData());
+      if (!raw) this.db.config.nuevo = true;               // primer uso: abre la bienvenida
     } catch (e) {
       console.error('Datos dañados, se carga demo', e);
       this.db = seedData();
@@ -223,7 +224,7 @@ const Store = {
   },
   /* Tamaño aproximado de los datos, en MB. */
   sizeMB() { try { return JSON.stringify(this.db).length / 1048576; } catch { return 0; } },
-  reset() { this.db = seedData(); this.save(); },
+  reset() { this.db = migrate(seedData()); this.db.config.nuevo = true; this.save(); },
   onChange(fn) { this.listeners.add(fn); },
   audit(userId, action, detail) {
     this.db.audit.push({ id: uid('ev'), at: nowISO(), userId, action, detail });

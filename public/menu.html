@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menú · Supremesa</title>
-<meta name="theme-color" content="#0d1321">
+<meta name="theme-color" content="#12382d">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0d1321);--card:light-dark(#fff,#161e30);--line:light-dark(#e7e2d7,#263149);--ink:light-dark(#1b1a17,#eef1f8);--mut:light-dark(#6b665c,#93a0bc);--ac:#f5b301;--ac-ink:#1a1300;--ok:#16a34a}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#eaf0ea,#0b1f19);--card:light-dark(#fff,#122c24);--line:light-dark(#cfdbd0,#29513f);--ink:light-dark(#10251d,#eef5ef);--mut:light-dark(#51675c,#a0bbad);--ac:#f5b301;--ac-ink:#1a1300;--ok:#16a34a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(160deg,#1c2540,#0d1321);color:#fff}
-header h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.4px}header p{margin:6px 0 0;color:#c9d2e6}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:#12382d;color:#fff}
+header h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.4px}header p{margin:6px 0 0;color:#b9d2c4}
 .quick{display:flex;gap:8px;margin-top:14px}.quick button{flex:1;min-height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit;font-weight:600}
 nav{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
 nav a{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:var(--card)}

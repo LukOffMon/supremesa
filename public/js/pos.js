@@ -71,13 +71,13 @@ const POS = {
       ${POS.editLayout ? `<div class="editbar"><button class="btn sm" id="add-table">+ Mesa</button><button class="btn sm" id="add-area">+ Área</button><button class="btn sm" id="ren-area">Renombrar área</button><button class="btn sm danger" id="del-area">Eliminar área</button><span class="muted">Arrastra las mesas para acomodarlas. Doble clic para editar.</span></div>` : ''}
       ${Plus.floorPanelHTML()}
       <div class="legend"><span><i class="dot free"></i>Libre</span><span><i class="dot busy"></i>Ocupada</span><span><i class="dot bill"></i>Precuenta</span><span><i class="dot ready"></i>Platillos listos</span></div>
-      <div class="floor ${POS.editLayout ? 'editing' : ''}" id="floor">${tables.map((t) => POS.tableTile(t)).join('') || '<p class="empty">Sin mesas en esta área.</p>'}</div>`;
+      <div class="floor ${POS.editLayout ? 'editing' : ''}" id="floor">${tables.map((t) => POS.tableTile(t)).join('') || `<p class="empty">Sin mesas en esta área.${App.user.role === 'admin' ? ' Agrégalas con «Editar plano».' : ''}</p>`}</div>`;
 
     $$('[data-area]', main).forEach((b) => b.addEventListener('click', () => { POS.area = b.dataset.area; App.render(); }));
     $('#edit-layout', main)?.addEventListener('click', () => { POS.editLayout = !POS.editLayout; App.render(); });
     $('#mine', main)?.addEventListener('click', () => { POS.onlyMine = !POS.onlyMine; App.render(); });
     if (POS.editLayout) POS.bindLayoutEditor(main);
-    else $$('.table', main).forEach((el) => el.addEventListener('click', () => POS.onTable(Store.byId('tables', el.dataset.id))));
+    else $$('.table', main).forEach((el) => { el.addEventListener('click', () => POS.onTable(Store.byId('tables', el.dataset.id))); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }); });
     Plus.bindFloorPanel(main);
   },
 
@@ -92,7 +92,22 @@ const POS = {
       const w = Store.byId('users', o.waiterId);
       info = `<small>${money(total)}</small><small>${minutesSince(o.openedAt)} min · ${esc((w?.name || '').split(' ')[0])}</small>${orders.length > 1 ? `<small>${orders.length} cuentas</small>` : ''}`;
     }
-    return `<div class="table ${t.shape} ${cls}" data-id="${t.id}" style="left:${t.x}px;top:${t.y}px"><b>${esc(t.name)}</b>${info}</div>`;
+    const guests = orders.reduce((n, o) => n + (o.guests || 1), 0);
+    return `<div class="table ${t.shape} ${cls}" data-id="${t.id}" role="button" tabindex="0" aria-label="Mesa ${esc(t.name)}, ${{ free: 'libre', busy: 'ocupada', bill: 'con precuenta', ready: 'con platillos listos' }[cls]}" style="left:${t.x}px;top:${t.y}px">${POS.tableSVG(t, guests)}<b>${esc(t.name)}</b>${info}</div>`;
+  },
+  /* La mesa vista desde arriba con sus sillas, como en el logo. Las sillas llenas son los comensales. */
+  tableSVG(t, guests) {
+    const n = Math.max(1, Math.min(12, Number(t.seats) || 4)), on = (i) => (i < guests ? ' on' : '');
+    let s = '';
+    if (t.shape === 'rect') {
+      const ends = n >= 6 ? 2 : 0, side = n - ends, up = Math.ceil(side / 2), down = side - up;
+      const row = (k, y, from) => { const w = 92 / Math.max(k, 1), l = Math.min(24, w - 10); return Array.from({ length: k }, (_, i) => { const c = 14 + w * (i + .5); return `<path class="silla${on(from + i)}" d="M${c - l / 2} ${y}h${l}"/>`; }).join(''); };
+      s = row(up, 9, 0) + row(down, 107, up) + (ends ? `<path class="silla${on(side)}" d="M5 47v22"/><path class="silla${on(side + 1)}" d="M115 47v22"/>` : '');
+      return `<svg viewBox="0 0 120 116" aria-hidden="true">${s}<rect class="tapa" x="14" y="19" width="92" height="78" rx="14"/></svg>`;
+    }
+    const arc = Math.min(.62, 3.6 / n), p = (a) => `${(60 + 53 * Math.cos(a)).toFixed(1)} ${(58 + 53 * Math.sin(a)).toFixed(1)}`;
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + Math.PI / n + (i * 2 * Math.PI) / n; s += `<path class="silla${on(i)}" d="M${p(a - arc / 2)}A53 53 0 0 1 ${p(a + arc / 2)}"/>`; }
+    return `<svg viewBox="0 0 120 116" aria-hidden="true">${s}<circle class="tapa" cx="60" cy="58" r="43"/></svg>`;
   },
 
   bindLayoutEditor(main) {
@@ -728,7 +743,7 @@ const POS = {
   ticketHTML(o, pre = false) {
     const c = Store.db.config, bd = Calc.breakdown(o);
     const w = Store.byId('users', o.waiterId);
-    return `<div class="tk"><h3>${esc(c.businessName)}</h3><p>${esc(c.address)}<br>RFC ${esc(c.rfc)} · Tel. ${esc(c.phone)}</p>
+    return `<div class="tk"><h3>${esc(c.businessName)}</h3><p>${[esc(c.address), [c.rfc && 'RFC ' + esc(c.rfc), c.phone && 'Tel. ' + esc(c.phone)].filter(Boolean).join(' · ')].filter(Boolean).join('<br>')}</p>
       <p><b>${pre ? 'PRECUENTA' : 'TICKET DE VENTA'}</b><br>Folio ${o.folio} · ${esc(POS.tableLabel(o))}<br>${fmtDateTime(o.closedAt || nowISO())} · Atendió: ${esc(w?.name || '')}</p>
       ${o.customer?.address ? `<p>Entregar en: ${esc(o.customer.address)}<br>Tel. ${esc(o.customer.phone || '')}</p>` : ''}
       <table>${o.items.filter((i) => !i.cancelled).map((i) => `<tr><td>${i.qty}</td><td>${esc(i.name)}${i.mods?.length ? `<br><small>${i.mods.map((m) => esc(modName(m))).join(', ')}</small>` : ''}</td><td class="r">${money(Calc.lineTotal(i))}</td></tr>`).join('')}</table>

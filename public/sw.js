@@ -1,11 +1,47 @@
-/* Supremesa POS — funciona sin internet: red primero, copia guardada si no hay conexión. */
-const CACHE = 'supremesa-v7';
-const FILES = ['./', 'index.html', 'css/app.css', 'js/patch.js', 'js/qrcore.js', 'js/store.js', 'js/ui.js', 'js/sync.js', 'js/cloud.js', 'js/app.js', 'js/pos.js', 'js/ops.js', 'js/admin.js', 'js/plus.js', 'menu.html', 'js/menu.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+/* Supremesa — copia de la app en el equipo: abre al instante y sin internet.
+   Cada versión se guarda completa y aparte, así nunca se mezclan archivos de dos versiones.
+   La nueva se descarga en segundo plano y espera; js/instalar.js decide cuándo cambiar (nunca a media cuenta).
+   construir-web.js escribe BUILD y FILES. Con BUILD = 0 (desarrollo) siempre se usa la red. */
+const BUILD = 0;
+const FILES = [];
+const CACHE = 'supremesa-' + BUILD;
+const base = new URL('./', self.location).href;
+
+self.addEventListener('install', (e) => {
+  if (!BUILD) return self.skipWaiting();
+  // cache: 'reload' evita que el navegador entregue una copia vieja de su propia caché.
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map(async (f) => {
+    const r = await fetch(new Request(base + f, { cache: 'reload' }));
+    if (!r.ok) throw new Error(f + ': ' + r.status);
+    await c.put(base + f, r);
+  }))));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith('supremesa-') && k !== CACHE && k !== 'supremesa-datos').map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('message', (e) => { if (e.data === 'aplicar') self.skipWaiting(); });
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return;
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));
+  const file = url.origin + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
+  e.respondWith((async () => {
+    if (BUILD) {
+      const hit = await (await caches.open(CACHE)).match(file);
+      if (hit) return hit;
+    }
+    // Lo que no es de la app (demos, nube.json): red primero y la última copia si no hay.
+    const extra = await caches.open('supremesa-datos');
+    try {
+      const r = await fetch(e.request);
+      if (r.ok) extra.put(file, r.clone());
+      return r;
+    } catch (err) {
+      const old = await extra.match(file);
+      if (old) return old;
+      throw err;
+    }
+  })());
 });

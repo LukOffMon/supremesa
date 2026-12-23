@@ -1,4 +1,5 @@
-# En cada push a main reconstruye web/ y la sube a la rama gh-pages, que GitHub Pages publica.
+# En cada push a main: pruebas, instalador de Windows y web/, que se sube a la rama gh-pages.
+# Las PC y apps ya instaladas toman de ahí la versión nueva.
 name: Publicar en GitHub Pages
 on:
   push:
@@ -17,7 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node construir-web.js
+      - run: npm test
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - run: ./instalador/construir.sh
+      - run: test -s web/descargas/Supremesa-Instalar.exe && test -s web/canal/version.json
       - name: Subir web/ a gh-pages
         run: |
           cd web

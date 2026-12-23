@@ -5,5 +5,6 @@ Punto de venta para restaurantes: mesas, comandas a cocina, cobro, corte de caja
 - Sitio y demo: https://lukoffmon.github.io/supremesa/
 - Demo: https://lukoffmon.github.io/supremesa/app/
 - Guía completa: [LEEME.md](LEEME.md) · Comparativa: [COMPARATIVA.md](COMPARATIVA.md)
+- Instalador de Windows: https://lukoffmon.github.io/supremesa/descargas/Supremesa-Instalar.exe
 
-Cada push a `main` reconstruye `web/` (`node construir-web.js`) y lo publica en GitHub Pages.
+Cada push a `main` corre las pruebas (`npm test`), arma el instalador y publica todo en GitHub Pages. Las apps y PC ya instaladas toman de ahí la versión nueva: **lo que llega a `main` llega a los restaurantes**. Al publicar cambios sube `version` en `package.json`.

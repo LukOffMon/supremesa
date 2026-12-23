@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Instalación Supremesa</title>
-<meta name="claude:search" content="Guía de instalación de Supremesa con cinco escenarios de restaurante: una sola PC, PC con celulares en el wifi del local, todo en la nube, solo celulares y tabletas, y varias sucursales. Incluye un selector de tres preguntas que recomienda el escenario, lo que el desarrollador crea una sola vez (hosting gratuito y proyecto de Supabase), costos. Página de pasos numerados con bandas de color; también llamada manual de instalación o puesta en marcha del punto de venta.">
 <meta name="description" content="Cómo instalar Supremesa en cinco escenarios: una sola PC, PC y celulares en wifi, nube, solo celulares y varias sucursales. Sin costo de servidor.">
 <link rel="icon" href="app/icons/icon.svg">
 <link rel="stylesheet" href="sitio.css">
@@ -12,13 +11,13 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="app/icons/icon.svg" alt="" width="34" height="34">Supremesa</a>
-  <nav aria-label="Secciones del sitio"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="instalacion.html" aria-current="page">Instalación</a><a class="cta" href="app/">Probar la demo</a></nav>
+  <nav aria-label="Secciones del sitio"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="instalacion.html" aria-current="page">Instalación</a><a class="cta" href="app/">Abrir Supremesa</a></nav>
 </div></header>
 
 <main>
 <section class="band hero page"><div class="wrap">
   <h1>Instalación: cinco escenarios, ninguno con costo de servidor</h1>
-  <p class="lead">Contesta tres preguntas y te decimos qué escenario usar. Abajo están los pasos de cada uno y lo que se crea una sola vez para atender a todos los restaurantes.</p>
+  <p class="lead">Contesta tres preguntas y te decimos qué escenario usar. Abajo están los pasos de cada uno.</p>
   <div class="quiz" id="quiz">
     <fieldset><legend>¿Cuántos equipos van a usarlo?</legend>
       <label><input type="radio" name="q1" id="q1a" value="uno" checked> Uno solo</label>
@@ -32,12 +31,28 @@
       <label><input type="radio" name="q3" id="q3b" value="no"> Se cae seguido o no hay</label></fieldset>
   </div>
   <p class="answer" id="answer" aria-live="polite"></p>
-  <nav class="scroll" aria-label="Contenido"><a href="#una-vez">Lo que creas una vez</a><a href="#e1">1 · Una PC</a><a href="#e2">2 · PC + celulares en wifi</a><a href="#e3">3 · Nube</a><a href="#e4">4 · Solo celulares</a><a href="#e5">5 · Sucursales</a></nav>
+  <nav class="scroll" aria-label="Contenido"><a href="#e1">1 · Una PC</a><a href="#e2">2 · PC + celulares en wifi</a><a href="#e3">3 · Nube</a><a href="#e4">4 · Solo celulares</a><a href="#e5">5 · Sucursales</a><a href="#una-vez">Para quien lo instala</a></nav>
 </div></section>
 
+<section class="band"><div class="wrap" id="escenarios"></div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>Equipo recomendado</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Equipo</th><th>Para qué</th><th>¿Obligatorio?</th></tr></thead>
+    <tbody>
+      <tr><td>PC, laptop o tableta de caja</td><td>Cobro, cortes, administración</td><td>Sí (puede ser una tableta)</td></tr>
+      <tr><td>Celulares de meseros</td><td>Tomar órdenes en la mesa</td><td>No; pueden ser los suyos</td></tr>
+      <tr><td>Tableta o monitor en cocina</td><td>Ver comandas sin papel</td><td>No; se puede imprimir comanda</td></tr>
+      <tr><td>Impresora térmica de 80 mm</td><td>Tickets y comandas</td><td>No; el ticket puede ser digital</td></tr>
+      <tr><td>Navegador Chrome o Edge (o Safari en iPhone)</td><td>Correr e instalar la app</td><td>Sí</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small" style="margin-top:12px">La impresión usa el diálogo del sistema (ticket de 80 mm). No hay impresión directa por Bluetooth ni a impresoras de red sin diálogo.</p>
+</div></section>
 <section class="band maiz" id="una-vez"><div class="wrap split">
   <div>
-    <h2>Lo que creas tú una sola vez (desarrollador)</h2>
+    <h2>Para quien instala: preparar la nube</h2>
     <p>Con esto atiendes a todos tus clientes sin pagar servidores. Cada restaurante usa sus equipos y su propia nube gratuita, o un lugar en la tuya.</p>
     <ol class="steps">
       <li><b>Publicar la app gratis</b>Sube la carpeta <code>web/</code> a GitHub Pages o Cloudflare Pages. Queda en una dirección https, por ejemplo <code>https://tu-usuario.github.io/supremesa/</code>, con la app en <code>/app/</code>. Se genera con <code>node construir-web.js</code>.</li>
@@ -61,28 +76,11 @@
     <p class="muted small" style="margin-top:12px">Un proyecto gratuito de Supabase se pausa tras 7 días sin uso; un restaurante que abre diario no llega a eso, y si pasa, se reactiva desde el panel sin perder datos. El plan gratuito no incluye respaldos automáticos: descarga el respaldo de Supremesa cada semana.</p>
   </div>
 </div></section>
-
-<section class="band"><div class="wrap" id="escenarios"></div></section>
-
-<section class="band panel"><div class="wrap">
-  <h2>Equipo recomendado</h2>
-  <div class="tw"><table class="stack">
-    <thead><tr><th>Equipo</th><th>Para qué</th><th>¿Obligatorio?</th></tr></thead>
-    <tbody>
-      <tr><td>PC, laptop o tableta de caja</td><td>Cobro, cortes, administración</td><td>Sí (puede ser una tableta)</td></tr>
-      <tr><td>Celulares de meseros</td><td>Tomar órdenes en la mesa</td><td>No; pueden ser los suyos</td></tr>
-      <tr><td>Tableta o monitor en cocina</td><td>Ver comandas sin papel</td><td>No; se puede imprimir comanda</td></tr>
-      <tr><td>Impresora térmica de 80 mm</td><td>Tickets y comandas</td><td>No; el ticket puede ser digital</td></tr>
-      <tr><td>Navegador Chrome o Edge (o Safari en iPhone)</td><td>Correr e instalar la app</td><td>Sí</td></tr>
-    </tbody>
-  </table></div>
-  <p class="muted small" style="margin-top:12px">La impresión usa el diálogo del sistema (ticket de 80 mm). No hay impresión directa por Bluetooth ni a impresoras de red sin diálogo.</p>
-</div></section>
 </main>
 
 <footer class="band"><div class="wrap">
-  <div><b style="color:#f4efe6">Supremesa</b> · guía de instalación</div>
-  <div class="row"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="app/">Demo</a></div>
+  <div><b style="color:#eef5ef">Supremesa</b> · guía de instalación</div>
+  <div class="row"><a href="index.html">Presentación</a><a href="capacitacion.html">Cómo se usa</a><a href="app/?demo=base">Ejemplo</a></div>
 </div></footer>
 
 <script>
@@ -90,12 +88,12 @@
   const E = [
     { id: 'e1', t: 'Una sola PC o tableta en el mostrador', para: 'Cafetería, fonda o taquería donde una persona toma la orden y cobra.', tags: ['Sin internet', '$0', '10 minutos'],
       need: ['Una PC, laptop o tableta', 'Chrome, Edge o Safari'],
-      steps: ['Abre la dirección de la app (o el archivo <code>public/index.html</code> con doble clic).', 'Instálala: ícono de instalar en la barra de Chrome o Edge; en iPhone, Compartir → Agregar a inicio.', 'Entra con 1234 y configura negocio, menú, mesas y usuarios.', 'Descarga un respaldo cada semana desde Configuración.'],
+      steps: ['Abre <a href="app/">la app</a> y toca «Instalar en este equipo».', 'Elige «Configurar mi restaurante»: nombre, mesas, tu lista de precios y tu PIN.', 'Sigue la lista de primeros pasos en Inicio.', 'Descarga un respaldo cada semana desde Configuración.'],
       lim: 'Los datos viven en ese equipo y navegador. Si después suman celulares, se conecta a la nube y se suben sus datos tal cual.' },
-    { id: 'e2', t: 'PC de caja + celulares de meseros + cocina, en el wifi del local', para: 'Restaurante con salón y meseros, con internet inestable o sin internet.', tags: ['No depende de internet', '$0', '30 minutos'],
-      need: ['PC con Windows, Mac o Linux que quede encendida', 'Node.js 18 o superior (gratis)', 'Router wifi; mejor con IP fija para la PC'],
-      steps: ['Instala Node.js desde nodejs.org.', 'Copia la carpeta de Supremesa a la PC.', 'Windows: doble clic en <code>iniciar-windows.bat</code>. Mac o Linux: <code>./iniciar.sh</code>.', 'La ventana muestra una dirección como <code>http://192.168.1.20:3000</code>: ábrela en cada celular conectado al mismo wifi e instálala como app.', 'En el router, reserva esa IP para la PC para que no cambie.', 'Para el menú QR: Configuración → Menú QR (los clientes deben estar en el wifi del local).'],
-      lim: 'La PC debe estar encendida. Fuera del local no se ve nada, salvo que se use un túnel como Cloudflare Tunnel (gratuito) con <code>SUPREMESA_CLAVE</code>. Respaldo diario automático en <code>data/respaldos</code>.' },
+    { id: 'e2', t: 'PC de caja + celulares de meseros + cocina, en el wifi del local', para: 'Restaurante con salón y meseros, con internet inestable o sin internet.', tags: ['No depende de internet', '$0', '15 minutos'],
+      need: ['PC con Windows 10 u 11 de 64 bits que quede encendida', 'Router wifi; mejor con IP fija para la PC'],
+      steps: ['En la PC de la caja, descarga <a href="descargas/Supremesa-Instalar.exe" download>el instalador</a> y ábrelo. Si Windows avisa que no reconoce al editor: «Más información», «Ejecutar de todas formas».', 'Deja marcada la opción «Conectar celulares y cocina por wifi» y acepta el permiso.', 'Configura tu restaurante. Supremesa se enciende sola con Windows.', 'Configuración → «Vincular celular o cocina»: escanea el QR con cada equipo conectado al mismo wifi y agrégalo a la pantalla de inicio.', 'En el módem, reserva la dirección de la PC para que no cambie. Si cambia, basta con volver a escanear el QR.', 'Para el menú QR: Configuración → Menú QR (los clientes deben estar en el wifi del local).'],
+      lim: 'La PC debe estar encendida y sin suspenderse. Los celulares por wifi necesitan verla para abrir la app; si se corta la red a media orden, guardan y envían al volver. Fuera del local no se ve nada: para eso está la nube. Respaldo diario automático en la carpeta <code>datos</code>. En Mac o Linux se puede con Node.js y <code>./iniciar.sh</code>, sin actualización automática.' },
     { id: 'e3', t: 'Todo en la nube: caja, meseros, cocina, dueño desde casa y menú QR', para: 'Restaurante con internet que no quiere depender de una PC encendida, o cuyo dueño quiere ver la venta desde fuera.', tags: ['Recomendado', 'Internet', '$0 con Supabase gratis', '20 minutos'],
       need: ['La app publicada en https', 'Un proyecto de Supabase con el script instalado', 'Cualquier equipo con navegador'],
       steps: ['En el equipo de caja: Conectar este equipo → Crear restaurante en la nube → nombre, código de alta, Project URL y publishable key.', 'Configuración → Vincular otro equipo: muestra un QR y un código de 8 letras (un uso, 15 minutos).', 'En cada celular o tableta: escanear el QR y ponerle nombre («Celular de Ana», «Tableta cocina»). Queda instalado y sincronizado.', 'Crear un usuario y PIN por persona.', 'Configuración → Menú QR → imprimir los códigos de las mesas.'],
@@ -128,7 +126,7 @@
     else if (a === 'varios' && b === 'no') { id = c === 'no' ? 'e4' : 'e3'; why = c === 'no' ? 'Sin PC ni internet estable: una tableta como caja en modo de un equipo, o nube con datos móviles.' : 'Nube: no necesita PC encendida y el dueño ve todo desde fuera.'; }
     else if (a === 'varios') { id = 'e3'; why = 'Con internet estable, la nube evita depender de la PC; el escenario 2 también sirve.'; }
     else if (b === 'no') { id = 'e4'; why = 'Una tableta o celular como caja.'; }
-    document.getElementById('answer').innerHTML = `Te conviene el <b>${names[id]}</b>. ${why} <a href="#${id}" style="color:#f4efe6">Ver pasos</a>`;
+    document.getElementById('answer').innerHTML = `Te conviene el <b>${names[id]}</b>. ${why} <a href="#${id}" style="color:#eef5ef">Ver pasos</a>`;
     document.querySelectorAll('.sc').forEach((s) => s.classList.toggle('on', s.id === id));
   };
   document.getElementById('quiz').addEventListener('change', pick);

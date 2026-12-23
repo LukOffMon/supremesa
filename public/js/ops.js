@@ -48,7 +48,7 @@ const KDS = {
           <small>Folio ${t.o.folio} · ${fmtTime(t.at)} · ${esc(Store.byId('users', t.o.waiterId)?.name || '')}</small>
           <ul>${t.items.map((i) => `<li class="${i.cancelled ? 'cancelled' : i.kds}" data-ki="${t.o.id}|${i.id}"><b>${i.qty}×</b> ${esc(i.name)}${i.mods?.length ? `<small>${i.mods.map((m) => esc(modName(m))).join(', ')}</small>` : ''}${i.notes ? `<small class="note">${esc(i.notes)}</small>` : ''}${i.cancelled ? '<small class="note">CANCELADO</small>' : ''}</li>`).join('')}</ul>
           <footer>${allPrep ? '' : `<button class="btn" data-kall="${t.o.id}|${t.at}|preparando">Preparando</button>`}<button class="btn success" data-kall="${t.o.id}|${t.at}|listo">Listo</button></footer></div>`;
-      }).join('') || '<p class="empty big">Sin comandas pendientes 🎉</p>'}</div>
+      }).join('') || '<p class="empty big">Sin comandas pendientes</p>'}</div>
       ${recent.length ? `<h3 class="sec">Listos para entregar</h3><div class="chips">${recent.map(({ o, i }) => `<button class="chip" data-served="${o.id}|${i.id}">${esc(POS.tableLabel(o))}: ${i.qty}× ${esc(i.name)} ✓</button>`).join('')}</div>` : ''}`;
 
     // En celular: comandas arriba y «listos para entregar» abajo, cada zona con su desplazamiento.
